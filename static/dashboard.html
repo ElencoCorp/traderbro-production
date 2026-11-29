@@ -11,8 +11,7 @@
     href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Roboto+Mono:wght@400;500;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <script src="/static/js/xlsx.full.min.js"></script>
-  <script src="/static/js/admin-error-popup.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
     :root {
       --primary: #02A3FE;
@@ -48,12 +47,8 @@
 
     html,
     body {
-      height: 100vh;
-      margin: 0;
-      padding: 0;
+      height: 100%;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
     }
 
     body {
@@ -62,14 +57,6 @@
       color: var(--text);
       background-image: radial-gradient(ellipse at 20% 50%, rgba(2, 163, 254, .04) 0%, transparent 60%),
         radial-gradient(ellipse at 80% 20%, rgba(235, 66, 1, .04) 0%, transparent 60%);
-    }
-
-    .welcome-bar,
-    #holiday-banner,
-    #upcoming-holiday-strip,
-    .header,
-    .dashboard-footer {
-      flex-shrink: 0;
     }
 
     .welcome-bar {
@@ -81,114 +68,6 @@
       color: white;
       letter-spacing: 1.5px;
       text-transform: uppercase;
-    }
-
-    /* Single-Bar Responsive Holiday Section */
-    .dashboard-footer {
-      background: #070712;
-      border-top: 1px solid var(--border);
-      padding: 6px 20px;
-      text-align: center;
-      font-size: 11px;
-      color: var(--text-dim);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 4px 18px;
-      flex-shrink: 0;
-      z-index: 10;
-    }
-
-    .dashboard-footer span {
-      opacity: 0.85;
-      font-weight: 500;
-    }
-
-    .holiday-strip-wrapper {
-      background: linear-gradient(90deg, #120a02, #1c0e04, #120a02);
-      border-bottom: 1px solid rgba(245, 166, 35, 0.25);
-      padding: 6px 20px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      overflow-x: auto;
-      white-space: nowrap;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      flex-shrink: 0;
-    }
-
-    .holiday-strip-wrapper::-webkit-scrollbar {
-      display: none;
-    }
-
-    .holiday-strip-title {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--gold);
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      flex-shrink: 0;
-    }
-
-    .holiday-strip-items {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: nowrap;
-    }
-
-    .holiday-pill-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(245, 166, 35, 0.07);
-      border: 1px solid rgba(245, 166, 35, 0.25);
-      padding: 3px 12px;
-      border-radius: 20px;
-      font-size: 11px;
-      transition: all 0.2s ease;
-      flex-shrink: 0;
-    }
-
-    .holiday-pill-item:hover {
-      background: rgba(245, 166, 35, 0.14);
-      border-color: rgba(245, 166, 35, 0.4);
-    }
-
-    .holiday-pill-item .h-reason {
-      color: #ffffff;
-      font-weight: 700;
-    }
-
-    .holiday-pill-item .h-date {
-      color: var(--gold);
-      font-size: 10.5px;
-      font-weight: 500;
-    }
-
-    .holiday-pill-item .h-days-away {
-      background: rgba(235, 66, 1, 0.2);
-      color: #ff6b35;
-      border: 1px solid rgba(235, 66, 1, 0.3);
-      padding: 1px 7px;
-      border-radius: 10px;
-      font-size: 9.5px;
-      font-weight: 700;
-    }
-
-    .holiday-pill-item .h-long-weekend {
-      background: rgba(0, 212, 170, 0.15);
-      color: var(--green);
-      border: 1px solid rgba(0, 212, 170, 0.3);
-      padding: 1px 7px;
-      border-radius: 10px;
-      font-size: 9.5px;
-      font-weight: 600;
     }
 
     .header {
@@ -376,8 +255,7 @@
     .main-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      flex: 1;
-      min-height: 0;
+      height: calc(100vh - var(--header-h) - 36px);
     }
 
     .left-panel {
@@ -481,8 +359,7 @@
     }
 
     .atm-run-box {
-      min-width: 155px;
-      padding: 10px 14px;
+      min-width: 110px;
       border-radius: var(--radius);
       display: flex;
       flex-direction: column;
@@ -491,8 +368,6 @@
       flex-shrink: 0;
       position: relative;
       overflow: hidden;
-      background: var(--bg-card2);
-      border: 1px solid var(--border);
     }
 
     .atm-run-box .run-label {
@@ -500,48 +375,44 @@
       letter-spacing: 1.5px;
       font-weight: 700;
       text-transform: uppercase;
-      margin-bottom: 8px;
-      color: var(--primary);
-      opacity: .95;
-      white-space: nowrap;
-      text-align: center;
+      margin-bottom: 4px;
+      opacity: .7;
     }
 
-    .bbi-minmax-container {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      width: 100%;
-    }
-
-    .bbi-stat-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      width: 100%;
-    }
-
-    .bbi-stat-lbl {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: var(--text-dim);
+    .atm-run-box .run-val {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1;
     }
 
     .atm-run-pos {
       background: linear-gradient(135deg, rgba(0, 212, 170, .15), rgba(0, 212, 170, .05));
       border: 1px solid rgba(0, 212, 170, .4);
+      color: var(--green);
+    }
+
+    .atm-run-pos .run-label {
+      color: var(--green);
     }
 
     .atm-run-neg {
       background: linear-gradient(135deg, rgba(255, 77, 109, .15), rgba(255, 77, 109, .05));
       border: 1px solid rgba(255, 77, 109, .4);
+      color: var(--red);
+    }
+
+    .atm-run-neg .run-label {
+      color: var(--red);
     }
 
     .atm-run-zero {
-      /* background: linear-gradient(135deg, rgba(245, 166, 35, .15), rgba(245, 166, 35, .05)); */
+      background: linear-gradient(135deg, rgba(245, 166, 35, .15), rgba(245, 166, 35, .05));
       border: 1px solid rgba(245, 166, 35, .4);
+      color: var(--gold);
+    }
+
+    .atm-run-zero .run-label {
+      color: var(--gold);
     }
 
     .market-note {
@@ -683,46 +554,6 @@
       padding: 32px 24px;
       text-align: center;
       animation: fadeInUp .5s ease;
-    }
-
-    .dynamic-calendar-badge {
-      width: 68px;
-      height: 72px;
-      margin: 0 auto 16px auto;
-      border-radius: 14px;
-      overflow: hidden;
-      background: #ffffff;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .dynamic-calendar-badge .cal-header {
-      width: 100%;
-      background: linear-gradient(135deg, #eb4201, #e53e3e);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 800;
-      text-transform: uppercase;
-      padding: 4px 0;
-      text-align: center;
-      letter-spacing: 1.5px;
-      font-family: 'Poppins', sans-serif;
-    }
-
-    .dynamic-calendar-badge .cal-body {
-      width: 100%;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      font-weight: 800;
-      color: #0f172a;
-      line-height: 1;
-      font-family: 'Poppins', sans-serif;
     }
 
     @keyframes fadeInUp {
@@ -1811,21 +1642,6 @@
         min-height: auto;
       }
 
-      .atm-hero {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
-
-      .atm-dt-box {
-        flex: 1 1 200px;
-      }
-
-      .atm-run-box {
-        flex: 1 1 130px;
-        min-width: 130px;
-      }
-
       .gauge-wrapper {
         width: 100%;
         display: flex;
@@ -2367,18 +2183,18 @@
       color: var(--red) !important;
     }
 
-    /* BBI(VIX) Bright Colors (Green & Red) */
+    /* BBI Grayscale Theme matching the Running Index style */
     .val-pill.bbi-pos {
       background: var(--green-bg);
       color: var(--green);
-      border: 1px solid rgba(0, 212, 170, 0.25);
+      border: 1px solid rgba(232, 234, 240, 0.25);
       font-weight: 700;
     }
 
     .val-pill.bbi-neg {
       background: var(--red-bg);
       color: var(--red);
-      border: 1px solid rgba(255, 77, 109, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       font-weight: 700;
     }
 
@@ -2387,27 +2203,6 @@
       color: #7a8099;
       border: 1px solid rgba(255, 255, 255, 0.05);
     }
-
-    /* BBI(R) Grayscale Theme - Opposite grey shade for +ve and -ve */
-    .val-pill.bbir-pos {
-      background: rgba(255, 255, 255, 0.12);
-      color: #e8eaf0;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      font-weight: 700;
-    }
-
-    .val-pill.bbir-neg {
-      background: rgba(25, 25, 35, 0.6);
-      color: #7a8099;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-weight: 700;
-    }
-
-    .val-pill.bbir-zero {
-      background: rgba(20, 20, 28, 0.4);
-      color: #555a6e;
-      border: 1px solid rgba(255, 255, 255, 0.04);
-    }
   </style>
 </head>
 
@@ -2415,13 +2210,35 @@
 
   <div class="welcome-bar">Welcome to the Black-Box-Engine Developed by TraderBro.in</div>
 
-  <div id="holiday-banner" class="holiday-strip-wrapper" style="display:none; background: linear-gradient(90deg, #2b0b00, #401000, #2b0b00); border-bottom: 2px solid #ff4d6d;">
-    <div class="holiday-strip-title" style="color:#ff4d6d;">
-      🏖️ <span>MARKET CLOSED TODAY:</span>
+  <div id="holiday-banner" style="
+  display:none;
+  background: linear-gradient(135deg,#1a0a00,#2d1500);
+  border-bottom: 2px solid #f5a623;
+  padding: 10px 28px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  animation: fadeInDown 0.4s ease;
+">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span style="font-size:24px;">🏖️</span>
+      <div>
+        <div style="font-size:13px;font-weight:800;color:#f5a623;letter-spacing:0.5px;">
+          MARKET HOLIDAY TODAY
+        </div>
+        <div style="font-size:12px;color:#e0a060;" id="holiday-reason-text">
+          Market is closed today
+        </div>
+      </div>
     </div>
-    <div style="color:#fff; font-size:11.5px; font-weight:700;" id="holiday-reason-text">Market is closed today</div>
-    <div id="upcoming-holiday-chips" style="display:flex;gap:6px;margin-left:auto;align-items:center;"></div>
-    <button onclick="document.getElementById('holiday-banner').style.display='none'" style="background:rgba(255,255,255,0.1);border:none;color:#aaa;font-size:11px;padding:2px 8px;border-radius:8px;cursor:pointer;">✕</button>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div id="upcoming-holiday-chips" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+      <button onclick="document.getElementById('holiday-banner').style.display='none'" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);
+             color:#aaa;font-size:12px;padding:4px 10px;border-radius:8px;cursor:pointer;">
+        ✕
+      </button>
+    </div>
   </div>
 
   <div id="upcoming-holiday-strip" style="display:none;"></div>
@@ -2541,11 +2358,8 @@
 
     <div class="left-panel">
       <div class="panel-header">
-        <div class="panel-header-top" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-          <div class="panel-title">BLACK-BOX-ENGINE<sup style="font-size: 10px; font-weight: 600; vertical-align: super; line-height: 0; margin-left: 2px;">©</sup></div>
-          <button id="admin-live-excel-btn" onclick="downloadAdminLiveExcel()" title="Download current live session data up to this moment (Admin Only)" style="display: none; background: linear-gradient(135deg, #7c3aed, #6d28d9); border: 1px solid rgba(124,58,237,0.5); border-radius: 8px; color: #fff; font-size: 11px; font-weight: 700; padding: 6px 14px; cursor: pointer; align-items: center; gap: 6px; box-shadow: 0 4px 14px rgba(124,58,237,0.35); transition: all 0.2s;">
-            <i class="fas fa-file-excel"></i> ⚡ Live Excel Export (Admin)
-          </button>
+        <div class="panel-header-top">
+          <div class="panel-title">Black-Box-Engine</div>
         </div>
         <div class="atm-hero">
           <div class="atm-dt-box">
@@ -2553,21 +2367,12 @@
             <div class="atm-dt-val" id="atm-dt">Waiting for market session...</div>
           </div>
           <div class="atm-run-box atm-run-zero" id="atm-run-box">
-            <span class="run-label" id="atm-run-label">Min &amp; Max BBI(R)</span>
-            <div class="bbi-minmax-container" id="atm-run-val">
-              <div class="bbi-stat-row">
-                <span class="bbi-stat-lbl">MIN</span>
-                <div class="val-pill bbi-zero" id="bbi-min-val">—</div>
-              </div>
-              <div class="bbi-stat-row">
-                <span class="bbi-stat-lbl">MAX</span>
-                <div class="val-pill bbi-zero" id="bbi-max-val">—</div>
-              </div>
-            </div>
+            <span class="run-label">Running</span>
+            <span class="run-val" id="atm-run-val">—</span>
           </div>
         </div>
         <div class="market-note" id="market-note" style="display:none;">
-          <i class="fas fa-clock"></i>Values generated 9:16 AM – 2 PM IST · Visible till next trading session
+          <i class="fas fa-clock"></i>Values generated 9:16 AM – 12 PM IST · Visible till next trading session
         </div>
       </div>
       <div class="rows-scroll">
@@ -2577,7 +2382,7 @@
             <div class="market-title">Market Insight Window Closed</div>
             <div class="market-desc">Live Black-Box-Engine values are generated during active market analysis hours.
             </div>
-            <div class="market-time">9:16 AM → 2 PM</div>
+            <div class="market-time">9:16 AM → 12 PM</div>
             <div class="market-sub">Previous values remain visible till next trading day 8:30 AM</div>
           </div>
         </div>
@@ -2706,12 +2511,6 @@
     </div>
   </div>
 
-  <footer class="dashboard-footer">
-    <span>© 2026 Traderbro.in. All Rights Reserved.</span>
-    <span style="color:var(--text-muted)">•</span>
-    <span>© 2026 TraderBro.in – Black Box Engine. All Rights Reserved.</span>
-  </footer>
-
   <div class="upgrade-overlay" id="upgrade-overlay">
     <div class="upgrade-modal">
       <button class="upgrade-modal-close" onclick="closeUpgradeModal()"><i class="fas fa-times"></i></button>
@@ -2803,19 +2602,19 @@ font-weight:600;
       {
         id: 'sys-market-soon',
         fromMins: 9 * 60,          // 9:00 AM
-        toMins: 9 * 60 + 15,     // 9:16 AM (show for 15 mins)
+        toMins: 9 * 60 + 15,     // 9:15 AM (show for 15 mins)
         text: '🔔 Market Opening Soon — Session starts at 9:16 AM IST'
       },
       {
         id: 'sys-closing-soon',
-        fromMins: 13 * 60 + 45,    // 1:45 PM
-        toMins: 14 * 60,         // 2:00 PM
-        text: '⏳ TraderBro.in session will be closing at 2:00 PM IST'
+        fromMins: 11 * 60 + 45,    // 11:45 AM
+        toMins: 12 * 60,         // 12:00 PM
+        text: '⏳ TraderBro.in session will be closing at 12:00 PM IST'
       },
       {
         id: 'sys-download-ready',
-        fromMins: 14 * 60 + 1,     // 2:01 PM
-        toMins: 16 * 60,         // show till 4 PM
+        fromMins: 12 * 60 + 1,     // 12:01 PM
+        toMins: 14 * 60,         // show till 2 PM
         text: '📥 You can now download today\'s data — Available with Pro & Premium Plans only'
       }
     ];
@@ -2849,12 +2648,12 @@ font-weight:600;
     }
     function isMarketOpen() {
       const ist = getIST(); const mins = ist.getHours() * 60 + ist.getMinutes();
-      return mins >= 9 * 60 + 16 && mins <= 14 * 60 + 30;
+      return mins >= 9 * 60 + 16 && mins <= 12 * 60 + 30;
     }
     // REPLACE WITH:
     function isJustAfterMarketClose() {
       const ist = getIST(); const mins = ist.getHours() * 60 + ist.getMinutes();
-      return mins >= 14 * 60 + 0 && mins <= 14 * 60 + 30;   // 2:00 PM – 2:30 PM IST
+      return mins >= 12 * 60 + 0 && mins <= 12 * 60 + 30;   // 12:00 PM – 12:30 PM IST
     }
 
     async function checkMarketCloseAutoSave() {
@@ -3145,28 +2944,23 @@ font-weight:600;
       const day = ist.getDay();   // 0=Sun, 6=Sat
       const mins = ist.getHours() * 60 + ist.getMinutes();
       const marketOpen = 9 * 60 + 16;
-      const marketClose = 14 * 60;
-
-      const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-      const currentMonth = monthNames[ist.getMonth()];
-      const currentDate = String(ist.getDate()).padStart(2, '0');
-      const calBadge = `<div class="dynamic-calendar-badge"><div class="cal-header">${currentMonth}</div><div class="cal-body">${currentDate}</div></div>`;
+      const marketClose = 12 * 60;
 
       let icon, title, desc, time;
 
       if (_closedReason) {
         // API told us exactly why
-        icon = (_closedReason.icon === "📅") ? calBadge : _closedReason.icon;
+        icon = _closedReason.icon;
         title = _closedReason.title;
         desc = _closedReason.desc;
         time = _closedReason.time;
       } else if (day === 6) {
-        icon = calBadge;
+        icon = "📅";
         title = "Market Closed — Saturday";
         desc = "NSE is closed on weekends. No live values are generated today.";
         time = "Next session: <b>Monday at 9:16 AM IST</b>";
       } else if (day === 0) {
-        icon = calBadge;
+        icon = "📅";
         title = "Market Closed — Sunday";
         desc = "NSE is closed on weekends. No live values are generated today.";
         time = "Next session: <b>Monday at 9:16 AM IST</b>";
@@ -3184,7 +2978,7 @@ font-weight:600;
         icon = "⏰";
         title = "Market Insight Window Closed";
         desc = "Live Black-Box-Engine values are generated during active market hours.";
-        time = "9:16 AM → 2:00 PM IST";
+        time = "9:16 AM → 12:00 PM IST";
       }
 
       return `
@@ -3199,63 +2993,10 @@ font-weight:600;
         </div>`;
     }
 
-    function processRunningRecords(rawRecords) {
-      if (!rawRecords || rawRecords.length === 0) return [];
-
-      const records = rawRecords.map(r => ({ ...r }));
-
-      let startIdx = -1;
-      for (let i = 0; i < records.length; i++) {
-        const diff = parseFloat(records[i].difference);
-        if (!isNaN(diff) && ((diff >= -40 && diff <= -20) || (diff >= 20 && diff <= 40))) {
-          startIdx = i;
-          break;
-        }
-      }
-
-      if (startIdx === -1) {
-        for (let i = 0; i < records.length; i++) {
-          records[i].diff_prev = 0;
-          records[i].running = "-";
-          records[i].isSkipped = true;
-        }
-      } else {
-        for (let i = 0; i < startIdx; i++) {
-          records[i].diff_prev = 0;
-          records[i].running = "-";
-          records[i].isSkipped = true;
-        }
-
-        records[startIdx].diff_prev = 0;
-        records[startIdx].running = 0;
-        records[startIdx].isSkipped = false;
-
-        let accum = 0;
-        for (let i = startIdx + 1; i < records.length; i++) {
-          const prevDiff = parseFloat(records[i - 1].difference) || 0;
-          const currDiff = parseFloat(records[i].difference) || 0;
-          const diffChange = currDiff - prevDiff;
-          accum += diffChange;
-          records[i].diff_prev = diffChange;
-          records[i].running = accum;
-          records[i].isSkipped = false;
-        }
-      }
-
-      return records;
-    }
-
     function loadData() {
       fetch("/api/get-running")
-        .then(r => {
-          if (!r.ok) {
-            console.warn("loadData HTTP error:", r.status);
-            return null;
-          }
-          return r.json();
-        })
+        .then(r => r.json())
         .then(d => {
-          if (!d) return;
           const rows = (d.rows || []).sort(
             (a, b) => new Date(a.datetime) - new Date(b.datetime)
           );
@@ -3270,32 +3011,23 @@ font-weight:600;
             return;
           }
 
-          const displayableRows = processRunningRecords(rows);
+          const displayableRows = rows;
 
-          /*
-          // --- NEW BLACK BOX INDEX (BBI) LOGIC (COMMENTED OUT) ---
+          // --- NEW BLACK BOX INDEX (BBI) LOGIC ---
           let bbiAcc = 0;
           let prevBbi = null;
           let prevRunning = null;
-          let validRunCount = 0;
 
           for (let i = 0; i < displayableRows.length; i++) {
-            const isSkipped = displayableRows[i].running === "-" || displayableRows[i].isSkipped;
-            if (isSkipped) {
-              displayableRows[i].bbi = null;
-              continue;
-            }
-
-            validRunCount++;
             let rVal = parseFloat(displayableRows[i].running || 0);
 
-            if (validRunCount === 1) {
+            if (i === 0) {
               displayableRows[i].bbi = null;
               prevRunning = rVal;
-            } else if (validRunCount >= 2 && validRunCount <= 6) {
+            } else if (i >= 1 && i <= 6) {
               bbiAcc += rVal;
               displayableRows[i].bbi = null;
-              if (validRunCount === 6) {
+              if (i === 6) {
                 let avg = bbiAcc / 6;
                 displayableRows[i].bbi = avg;
                 prevBbi = avg;
@@ -3309,16 +3041,18 @@ font-weight:600;
             }
           }
           // ---------------------------------------
-          */
 
           const heroRow = displayableRows[displayableRows.length - 1];
+          // Extract BBI instead of Running
+          const heroBbiRaw = heroRow.bbi;
+          const heroBbi = (heroBbiRaw !== null && heroBbiRaw !== undefined) ? parseFloat(heroBbiRaw) : null;
 
           _dashboardRows = displayableRows.map(r => ({
             datetime: r.datetime || "",
             strike: r.strike || "",
             index_ltp: r.index_ltp || "",
             running: r.running || 0,
-            vix: r.vix
+            bbi: r.bbi
           }));
 
           document.getElementById("h-ltp").textContent = heroRow.index_ltp || "—";
@@ -3326,133 +3060,113 @@ font-weight:600;
           document.getElementById("h-ts").textContent = heroRow.datetime || "—";
 
           const parts = (heroRow.datetime || "").split(" ");
-          const vixVal = (d && d.vix !== undefined && d.vix !== null) ? d.vix : (heroRow.vix !== undefined ? heroRow.vix : null);
-          const vixStr = (vixVal !== null && vixVal !== undefined) ? parseFloat(vixVal).toFixed(2) : "—";
-
           document.getElementById("atm-dt").innerHTML = `
                 <span style="color:#fff">${parts[0] || ""}</span>
                 <span style="color:#fff;margin:0 6px">|</span>
                 <span style="color:#fff">${parts[1] || heroRow.datetime}</span><br>
-                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:3px 6px; margin-top:2px;">
-                  <span><span style="color:#ff6b35">Strike: </span><span class="strike-highlight">${heroRow.strike}</span></span>
-                  <span style="color:var(--text-muted)">·</span>
-                  <span><span style="color:#ff6b35">Sensex: </span><span style="color:var(--primary)">${parseFloat(heroRow.index_ltp || 0).toFixed(2)}</span></span>
-                  <span style="color:var(--text-muted)">·</span>
-                  <span><span style="color:#ff6b35">Volatility Index: </span><span style="color:var(--gold);font-weight:700">${vixStr}</span></span>
-                </div>`;
+                <span style="color:#ff6b35">Strike: </span>
+                <span class="strike-highlight">${heroRow.strike}</span>
+                <span style="color:var(--text-muted);margin:0 8px">·</span>
+                <span style="color:#ff6b35">Sensex: </span>
+                <span style="color:var(--primary)">
+                    ${parseFloat(heroRow.index_ltp || 0).toFixed(2)}
+                </span>`;
 
-          // ── CALCULATE MIN & MAX BBI(R) OUT OF ALL PRESENT DASHBOARD VALUES ──
-          const allBbirVals = displayableRows
-            .filter(r => !r.isSkipped && r.running !== "-" && r.running !== null && r.running !== undefined)
-            .map(r => parseFloat(r.running))
-            .filter(v => !isNaN(v));
+          const box = document.getElementById("atm-run-box");
 
-          const runLabel = document.getElementById("atm-run-label");
-          const minEl = document.getElementById("bbi-min-val");
-          const maxEl = document.getElementById("bbi-max-val");
-
-          if (allBbirVals.length > 0) {
-            const minBbir = Math.min(...allBbirVals);
-            const maxBbir = Math.max(...allBbirVals);
-
-            if (runLabel) runLabel.textContent = "Min & Max BBI(R)";
-
-            if (minEl) {
-              minEl.textContent = (minBbir > 0 ? "+" : "") + minBbir.toFixed(2);
-              minEl.className = "val-pill " + (minBbir > 0 ? "bbir-pos" : minBbir < 0 ? "bbir-neg" : "bbir-zero");
-            }
-            if (maxEl) {
-              maxEl.textContent = (maxBbir > 0 ? "+" : "") + maxBbir.toFixed(2);
-              maxEl.className = "val-pill " + (maxBbir > 0 ? "bbir-pos" : maxBbir < 0 ? "bbir-neg" : "bbir-zero");
+          // Check if BBI has been calculated (it skips the first 6 ticks based on your logic)
+          if (heroBbi !== null) {
+            document.getElementById("atm-run-val").textContent = heroBbi.toFixed(2);
+            if (heroBbi > 0) {
+              box.className = "atm-run-box atm-run-pos";
+              box.querySelector(".run-label").textContent = "▲ Bullish";
+            } else if (heroBbi < 0) {
+              box.className = "atm-run-box atm-run-neg";
+              box.querySelector(".run-label").textContent = "▼ Bearish";
+            } else {
+              box.className = "atm-run-box atm-run-zero";
+              box.querySelector(".run-label").textContent = "◆ Neutral";
             }
           } else {
-            if (runLabel) runLabel.textContent = "Waiting for BBI(R)...";
-            if (minEl) { minEl.textContent = "—"; minEl.className = "val-pill bbir-zero"; }
-            if (maxEl) { maxEl.textContent = "—"; maxEl.className = "val-pill bbir-zero"; }
+            // Fallback for the first few ticks before BBI calculates
+            document.getElementById("atm-run-val").textContent = "—";
+            box.className = "atm-run-box atm-run-zero";
+            box.querySelector(".run-label").textContent = "Waiting for BBI(R)®...";
           }
 
-          // ── Filter out stale zero-value rows on weekends ──
+          // ── Filter out stale zero-value rows on non-trading days ──
           const istNow = getIST();
           const isWeekend = istNow.getDay() === 0 || istNow.getDay() === 6;
           const allZero = displayableRows.every(r => parseFloat(r.running || 0) === 0);
-          if (isWeekend && allZero) {
+          if ((isWeekend || _closedReason) && allZero) {
             grid.innerHTML = buildClosedBox();
             return;
           }
 
           const displayRows = [...displayableRows].reverse();
 
-          // --- INJECT BBI(R) & BBI(VIX) HEADER ---
+          // --- INJECT BBI HEADERS & PILLS ---
           let html = `
                 <div style="display: flex; justify-content: space-between; padding: 0 14px 8px; font-size: 10px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px;">
-                    <span>Time & Sensex / VI</span>
+                    <span>Time & Sensex</span>
                     <div style="display: flex; gap: 6px; text-align: center;">
-                        <span style="width: 80px; color: var(--text-dim);">BBI(R)</span>
-                        <span style="width: 80px; color: var(--primary);">BBI(VIX)</span>
+                        <span style="width: 80px;">Running</span>
+                        <span style="width: 80px; color: var(--primary);">BBI(R)®</span>
                     </div>
                 </div>
             `;
 
           displayRows.forEach(r => {
+            const val = parseFloat(r.running || 0);
+            const cls = val > 0 ? "val-pos" : val < 0 ? "val-neg" : "val-zero";
+            const rcls = val > 0 ? "row-pos" : val < 0 ? "row-neg" : "row-zero";
             const dt = (r.datetime || "").split(" ");
-            const isSkipped = r.running === "-" || r.isSkipped;
-            let bbirValStr = "—";
-            let bbivixValStr = "—";
-            let bbirCls = "bbir-zero";
-            let bbivixCls = "bbi-zero";
-            let rcls = "row-zero";
 
-            const rowVix = (r.vix !== undefined && r.vix !== null) ? r.vix : ((d && d.vix !== undefined && d.vix !== null) ? d.vix : null);
-            const parsedVix = (rowVix !== null && rowVix !== undefined && !isNaN(parseFloat(rowVix))) ? parseFloat(rowVix) : null;
-            const vixStr = parsedVix !== null ? parsedVix.toFixed(2) : "—";
+            // Setup BBI Pill
+            let bbiStr = "—";
+            let bbiCls = "bbi-zero"; // Using our new grayscale classes
 
-            if (isSkipped) {
-              bbirValStr = "-";
-              bbivixValStr = "-";
-              bbirCls = "bbir-zero";
-              bbivixCls = "bbi-zero";
-              rcls = "row-zero";
-            } else {
-              const val = parseFloat(r.running || 0);
-              bbirValStr = (val > 0 ? "+" : "") + val.toFixed(2);
-              bbirCls = val > 0 ? "bbir-pos" : val < 0 ? "bbir-neg" : "bbir-zero";
-              rcls = val > 0 ? "row-pos" : val < 0 ? "row-neg" : "row-zero";
+            if (r.bbi !== null && r.bbi !== undefined) {
+              const bbiVal = parseFloat(r.bbi);
+              bbiStr = (bbiVal > 0 ? "+" : "") + bbiVal.toFixed(2);
 
-              // BBI(VIX): if VIX < 11.50, multiply BBI(R) value by -1
-              let vixVal = val;
-              if (parsedVix !== null && parsedVix < 11.50) {
-                vixVal = val * -1;
+              if (bbiVal > 0) {
+                bbiCls = "bbi-pos";
+              } else if (bbiVal < 0) {
+                bbiCls = "bbi-neg";
+              } else {
+                bbiCls = "bbi-zero";
               }
-              bbivixValStr = (vixVal > 0 ? "+" : "") + vixVal.toFixed(2);
-              bbivixCls = vixVal > 0 ? "bbi-pos" : vixVal < 0 ? "bbi-neg" : "bbi-zero";
             }
 
             html += `
 				    <div class="data-row ${rcls}">
 				        <div class="row-dt">
 				            <span class="row-time">${dt[1] || r.datetime}</span>
-				            <span class="row-sensex">Sensex: ${parseFloat(r.index_ltp || 0).toFixed(2)} <span style="margin:0 3px;opacity:0.4;">|</span> <span style="color:var(--gold);font-weight:600">VIX: ${vixStr}</span></span>
+				            <span class="row-sensex">Sensex: ${parseFloat(r.index_ltp || 0).toFixed(2)}</span>
 				        </div>
 				        <div style="display: flex; gap: 6px;">
-				            <div class="val-pill ${bbirCls}" title="BBI(R) Value">
-				                ${bbirValStr}
+				            <div class="val-pill ${cls}" title="Running Value">
+				                ${val > 0 ? "+" : ""}${val.toFixed(2)}
 				            </div>
-				            <div class="val-pill ${bbivixCls}" title="BBI(VIX) Value">
-				                ${bbivixValStr}
+				            <div class="val-pill ${bbiCls}" title="BBI(R)®">
+				                ${bbiStr}
 				            </div>
 				        </div>
    					 </div>`;
           });
           grid.innerHTML = html;
 
-          const last6 = displayableRows.filter(r => !r.isSkipped && r.running !== "-").slice(-6);
+          const last6 = displayableRows.slice(-6);
           if (last6.length) {
-            const runVals = last6.map(r => parseFloat(r.running || 0));
-            updateGauge(
-              runVals.reduce((s, v) => s + v, 0) / runVals.length
-            );
-          } else {
-            updateGauge(0);
+            const bbiVals = last6.map(r => r.bbi).filter(v => v !== null && v !== undefined);
+            if (bbiVals.length > 0) {
+              updateGauge(
+                bbiVals.reduce((s, v) => s + parseFloat(v), 0) / bbiVals.length
+              );
+            } else {
+              updateGauge(0);
+            }
           }
 
           checkMarketCloseAutoSave();
@@ -3536,9 +3250,6 @@ font-weight:600;
           const canDl = (plan === "pro" || plan === "premium" || plan === "admin");
           _userPlan = plan;
           _allDlFiles = files;
-
-          const adminBtn = document.getElementById("admin-live-excel-btn");
-          if (adminBtn) adminBtn.style.display = (plan === "admin") ? "inline-flex" : "none";
 
           // Plan strip
           document.getElementById("plan-strip").className = `plan-strip plan-${plan}`;
@@ -3680,134 +3391,6 @@ font-weight:600;
       }
       renderDlList(plan, canDl);
     }
-
-    /* ══════════════════════════════════════════════════════════
-       ADMIN LIVE EXCEL EXPORT (9:16 AM → CURRENT MOMENT)
-       Client-side only download — zero server storage
-    ══════════════════════════════════════════════════════════ */
-    async function downloadAdminLiveExcel() {
-      let rowsToExport = _dashboardRows;
-
-      // If _dashboardRows is not populated yet, attempt to fetch live data directly
-      if (!rowsToExport || !rowsToExport.length) {
-        try {
-          const res = await fetch("/api/get-running");
-          if (res.ok) {
-            const d = await res.json();
-            const rawRows = (d.rows || []).sort(
-              (a, b) => new Date(a.datetime) - new Date(b.datetime)
-            );
-            if (rawRows.length > 0) {
-              const displayableRows = processRunningRecords(rawRows);
-              _dashboardRows = displayableRows.map(r => ({
-                datetime: r.datetime || "",
-                strike: r.strike || "",
-                index_ltp: r.index_ltp || "",
-                running: r.running || 0,
-                vix: r.vix
-              }));
-              rowsToExport = _dashboardRows;
-            }
-          }
-        } catch (e) {
-          console.error("Error fetching live data for excel export:", e);
-        }
-      }
-
-      if (!rowsToExport || !rowsToExport.length) {
-        alert("No live dashboard data available to download yet.");
-        return;
-      }
-
-      try {
-        const ist = getIST();
-        const dateStr = ist.toISOString().slice(0, 10);
-        const currentHMs = ist.toTimeString().slice(0, 5);
-        const timeFileName = currentHMs.replace(":", "-");
-        const dayName = ist.toLocaleDateString("en-IN", { weekday: "long" });
-        const fileName = `TraderBro_Live_Session_${dateStr}_${timeFileName}.xlsx`;
-
-        // 6 columns matching server-side export format
-        const headers = [
-          "DateTime",
-          "Strike",
-          "Sensex (Index LTP)",
-          "Volatility Index (VIX)",
-          "BBI(R) Value",
-          "BBI(VIX) Value"
-        ];
-
-        const titleRow = [`TraderBro — Black-Box-Engine Dashboard  |  ${dateStr}  (${dayName})`];
-        const subRow = [`Live Session Data (09:16 AM → ${currentHMs} IST)  |  traderbro.in`];
-        const blankRow = [];
-
-        const fmtNum = (v) => {
-          if (v === null || v === undefined || v === '') return '';
-          const n = parseFloat(v);
-          return isNaN(n) ? '' : n;
-        };
-
-        const dataRows = rowsToExport.map((r) => {
-          const isSkipped = r.running === "-" || r.isSkipped;
-          const runVal = isSkipped ? '-' : (r.running !== undefined && r.running !== null ? fmtNum(r.running) : '');
-          const vixVal = (r.vix !== null && r.vix !== undefined) ? fmtNum(r.vix) : '—';
-
-          let bbiVixVal = isSkipped ? '-' : '';
-          if (typeof runVal === 'number') {
-            const parsedVix = parseFloat(r.vix);
-            if (!isNaN(parsedVix) && parsedVix < 11.50) {
-              bbiVixVal = runVal * -1;
-            } else {
-              bbiVixVal = runVal;
-            }
-          }
-
-          return [
-            r.datetime ?? '',
-            r.strike ?? '',
-            fmtNum(r.index_ltp),
-            vixVal,
-            runVal,
-            bbiVixVal
-          ];
-        });
-
-        const lastSettled = rowsToExport.length ? rowsToExport[rowsToExport.length - 1] : null;
-        const finalRunning = lastSettled ? Number(lastSettled.running || 0) : 0;
-        const lastVix = lastSettled ? Number(lastSettled.vix || 0) : 0;
-        const finalBbiVix = (lastVix > 0 && lastVix < 11.50) ? (finalRunning * -1) : finalRunning;
-        const fv = finalRunning.toFixed(2);
-        const fvVix = finalBbiVix.toFixed(2);
-        const summaryRow = [`Final BBI(R) Value: ${finalRunning > 0 ? "+" : ""}${fv}  |  Final BBI(VIX) Value: ${finalBbiVix > 0 ? "+" : ""}${fvVix}`];
-
-        const wsData = [titleRow, subRow, blankRow, headers, ...dataRows, blankRow, summaryRow];
-
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet(wsData);
-
-        ws["!cols"] = [
-          { wch: 22 }, { wch: 10 }, { wch: 20 }, { wch: 22 }, { wch: 18 }, { wch: 18 }
-        ];
-
-        ws["!merges"] = [
-          { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
-          { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
-          { s: { r: wsData.length - 1, c: 0 }, e: { r: wsData.length - 1, c: 5 } },
-        ];
-
-        // Append worksheet to workbook before saving
-        XLSX.utils.book_append_sheet(wb, ws, "Live Session");
-
-        // Instant client-side download
-        XLSX.writeFile(wb, fileName);
-
-        // Optionally trigger server-side save so the file is also persisted on server
-        fetch('/api/admin/trigger-excel-save', { method: 'POST', credentials: 'include' }).catch(() => {});
-      } catch (err) {
-        console.error("Error generating Excel export:", err);
-        alert("Failed to export Excel file: " + err.message);
-      }
-    }
     /* ══════════════════════════════════════════════════════════
        UPGRADE MODAL
     ══════════════════════════════════════════════════════════ */
@@ -3900,104 +3483,96 @@ font-weight:600;
        AUTH CHECK
     ══════════════════════════════════════════════════════════ */
     async function checkDashboardAccess() {
+
       try {
-        const res = await fetch("/api/dashboard-access", { credentials: "include" });
+
+        const res = await fetch("/api/dashboard-access", {
+          credentials: "include"
+        });
+
         const data = await res.json();
+
+        // On weekends/holidays, clear stale zero rows from live_running.json display
+        if (data.is_weekend || data.is_holiday) {
+          updateMarketClosedBanner(data);
+        }
 
         // NOT LOGGED IN
         if (data.reason === "not_logged_in") {
+
           window.location.replace("/user-login");
           return false;
         }
 
         // NO PLAN
         if (data.reason === "no_plan") {
+
           window.location.replace("/trading-plan");
           return false;
         }
 
         // EXPIRED
         if (data.reason === "plan_expired") {
+
           window.location.replace("/trading-plan?expired=1");
           return false;
         }
 
-        // HANDLE INCOMING FUTURE ACTIVATION (POST-10:00 AM QUEUE LOGIC)
-        if (data.plan_start) {
-          const startMs = new Date(data.plan_start).getTime();
-          if (startMs > Date.now()) {
-            const formattedStart = new Date(data.plan_start).toLocaleString("en-IN", {
-              day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true
-            });
-
-            showFullscreenClosed(
-              "⏳",
-              "Subscription Window Pending",
-              `Your subscription was securely processed after our 10:00 AM IST cutoff threshold.<br><br>As a result, your secure structural data dashboard view window will activate explicitly at midnight:<br><strong style="color:var(--primary); font-size:15px;">${formattedStart}</strong>`,
-              `<div style="margin-top:24px;"><a href="/account" style="color:#aaa; text-decoration:underline; font-size:12px;">Go to My Account</a></div>`
-            );
-            return false;
-          }
-        }
-
-        // On weekends/holidays, clear stale zero rows from display
-        if (data.is_weekend || data.is_holiday) {
-          updateMarketClosedBanner(data);
-        }
-
+        // ADMIN OR ACTIVE USER
         return true;
+
       } catch (err) {
+
         console.error(err);
-        return true;
+
+        return true; // IMPORTANT
       }
     }
+
     function updateMarketClosedBanner(accessData) {
       const grid = document.getElementById("rows-grid");
       if (!grid) return;
-      if (grid.querySelector(".data-row") || (_dashboardRows && _dashboardRows.length > 0)) return;   // real data already there
-
-      const ist = getIST();
-      const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-      const currentMonth = monthNames[ist.getMonth()];
-      const currentDate = String(ist.getDate()).padStart(2, '0');
-      const calBadge = `<div class="dynamic-calendar-badge"><div class="cal-header">${currentMonth}</div><div class="cal-body">${currentDate}</div></div>`;
+      if (grid.querySelector(".data-row")) return;   // real data already there
 
       // Store the reason so buildClosedBox() can use it
       if (accessData.is_weekend) {
         const dayName = accessData.weekday_name || "Weekend";
         _closedReason = {
-          icon: calBadge,
+          icon: "📅",
           title: `Market Closed — ${dayName}`,
           desc: "NSE is closed on weekends. No live values are generated today.",
           time: `Next session: <b>${accessData.next_trading_day || "Monday"}</b>`,
         };
-        grid.innerHTML = buildClosedBox();
       } else if (accessData.is_holiday) {
         _closedReason = {
-          icon: calBadge,
+          icon: "🏖️",
           title: `Market Holiday — ${accessData.holiday_reason}`,
           desc: `NSE is closed today for <b>${accessData.holiday_reason}</b>. No live values are generated.`,
           time: `Next session: <b>${accessData.next_trading_day}</b>`,
         };
-        grid.innerHTML = buildClosedBox();
       } else {
         // Weekday, non-holiday — time-based reason
         const now = new Date();
         const ist = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
         const mins = ist.getHours() * 60 + ist.getMinutes();
-        if (mins < 9 * 60 + 15) {
+        if (mins < 9 * 60 + 16) {
           _closedReason = {
             icon: "⏰",
             title: "Pre-Market — Session Not Started",
             desc: "Live Black-Box-Engine values are generated during active market analysis hours.",
             time: "Session opens at <b>9:16 AM IST</b>",
           };
-          grid.innerHTML = buildClosedBox();
-        } else {
-          // Session started or ended on a trading weekday — do not block data rendering
-          _closedReason = null;
+        } else if (mins > 12 * 60) {
+          _closedReason = {
+            icon: "🔔",
+            title: "Market Session Ended for Today",
+            desc: "Today's session has closed. Data will be available again next trading day.",
+            time: `Next session: <b>${accessData.next_trading_day}</b> at <b>9:16 AM IST</b>`,
+          };
         }
       }
+
+      grid.innerHTML = buildClosedBox();
     }
     /* ── Full-screen overlay for queued plan ── */
     function showFullscreenClosed(icon, title, body, extra) {
@@ -4015,7 +3590,7 @@ font-weight:600;
     `;
       div.innerHTML = `
         <div style="
-            max-width:500px; width:90%;
+            max-width:420px; width:90%;
             background:#111827;
             border:1px solid rgba(2,163,254,0.3);
             border-radius:20px;
@@ -4284,22 +3859,66 @@ font-weight:600;
   <script>
     /* ════════════════════════════════════════════════════════════════════
        HOLIDAY NOTIFICATION SYSTEM
-       • Single responsive bar displaying upcoming market holidays
+       • Shows banner when TODAY is a holiday
+       • Shows strip notification 1–5 days before a holiday
+       • Multiple holidays can be queued in the strip
     ════════════════════════════════════════════════════════════════════ */
 
+    const HOLIDAY_COLORS = {
+      0: { bg: "#1a0a00", border: "#f5a623", text: "#f5a623", badge: "#eb4201" },   // today
+      1: { bg: "rgba(235,66,1,0.10)", border: "rgba(235,66,1,0.4)", text: "#ff6b35", badge: "#eb4201" },
+      2: { bg: "rgba(245,166,35,0.10)", border: "rgba(245,166,35,0.35)", text: "#f5a623", badge: "#c8841a" },
+      3: { bg: "rgba(245,166,35,0.07)", border: "rgba(245,166,35,0.25)", text: "#c8841a", badge: "#a06010" },
+      4: { bg: "rgba(245,166,35,0.05)", border: "rgba(245,166,35,0.18)", text: "#a06010", badge: "#806000" },
+      5: { bg: "rgba(245,166,35,0.04)", border: "rgba(245,166,35,0.14)", text: "#806000", badge: "#606000" },
+    };
+
+    function _dayLabel(daysAway) {
+      if (daysAway === 0) return "TODAY";
+      if (daysAway === 1) return "TOMORROW";
+      return ` HOLIDAY IN ${daysAway} DAYS`;
+    }
+
+    function _urgencyIcon(daysAway) {
+      if (daysAway === 0) return "🏖️";
+      if (daysAway === 1) return "⚠️";
+      if (daysAway === 2) return "📅";
+      return "🗓️";
+    }
+
     function _buildStripItem(h) {
-      const daysText = h.days_away === 0 ? "Today" : h.days_away === 1 ? "Tomorrow" : `In ${h.days_away} days`;
-      const lwBadge = h.is_weekend_adjacent
-        ? `<span class="h-long-weekend">Long Weekend</span>`
+      const col = HOLIDAY_COLORS[Math.min(h.days_away, 5)];
+      const label = _dayLabel(h.days_away);
+      const icon = _urgencyIcon(h.days_away);
+      const adj = h.is_weekend_adjacent
+        ? `<span style="font-size:9px;background:rgba(255,255,255,0.12);padding:1px 6px;border-radius:6px;margin-left:6px;">🔁 Long Weekend</span>`
         : "";
 
       return `
-        <div class="holiday-pill-item">
-          <span class="h-reason">${h.reason}</span>
-          <span class="h-date">· ${h.formatted_date} (${(h.weekday_name || "").slice(0, 3)})</span>
-          <span class="h-days-away">${daysText}</span>
-          ${lwBadge}
-        </div>`;
+    <div style="
+      display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      gap:8px; padding:7px 28px;
+      background:${col.bg};
+      border-bottom:1px solid ${col.border};
+      font-size:11px; font-weight:600;
+      animation: fadeInDown 0.3s ease;
+    ">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:14px;">${icon}</span>
+        <span style="color:${col.text};font-weight:800;letter-spacing:0.5px;">${label}:</span>
+        <span style="color:#e8eaf0;">${h.reason}</span>
+        <span style="color:${col.text};font-size:10px;">· ${h.formatted_date} (${h.weekday_name})</span>
+        ${adj}
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span style="
+          background:${col.badge}; color:white;
+          padding:2px 10px; border-radius:20px;
+          font-size:10px; font-weight:700; letter-spacing:0.5px;
+          @media (max-width: 500px) { display:none; }
+        ">MARKET WILL BE CLOSED · ${h.formatted_date}</span>
+      </div>
+    </div>`;
     }
 
     async function checkHolidayStatus() {
@@ -4317,37 +3936,29 @@ font-weight:600;
           }
         }
 
-        /* ── UPCOMING ───────────────────────────────────────────────── */
+        /* ── UPCOMING (next 5 days, not today) ──────────────────────── */
         const upcoming = (data.upcoming || []).filter(h => !h.is_today);
 
-        // Chips inside today's banner if active
+        // Chips inside today's banner
         const chipsEl = document.getElementById('upcoming-holiday-chips');
         if (chipsEl && upcoming.length) {
           chipsEl.innerHTML = upcoming.slice(0, 2).map(h =>
             `<span style="
           background:rgba(245,166,35,0.15);
           border:1px solid rgba(245,166,35,0.3);
-          color:#f5a623; padding:2px 8px;
-          border-radius:12px; font-size:10px; font-weight:700;
-        ">📅 ${h.reason}</span>`
+          color:#f5a623; padding:3px 10px;
+          border-radius:20px; font-size:10px; font-weight:700;
+        ">📅 ${h.reason} — ${_dayLabel(h.days_away)}</span>`
           ).join('');
         }
 
-        /* ── STRIP: show ALL upcoming holidays in single responsive bar ── */
+        /* ── STRIP: show ALL upcoming holidays within 5 days ────────── */
         const strip = document.getElementById('upcoming-holiday-strip');
         if (strip && upcoming.length) {
+          // Sort by proximity
           const sorted = [...upcoming].sort((a, b) => a.days_away - b.days_away);
-          strip.style.display = 'flex';
-          strip.className = 'holiday-strip-wrapper';
-          strip.innerHTML = `
-            <div class="holiday-strip-title">
-              <i class="fa-solid fa-calendar-days"></i>
-              <span>Market Holidays:</span>
-            </div>
-            <div class="holiday-strip-items">
-              ${sorted.map(h => _buildStripItem(h)).join('')}
-            </div>
-          `;
+          strip.style.display = 'block';
+          strip.innerHTML = sorted.map(h => _buildStripItem(h)).join('');
         } else if (strip) {
           strip.style.display = 'none';
         }
