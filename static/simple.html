@@ -1,22 +1,12 @@
 <!DOCTYPE html>
 <html>
-
 <head>
   <title>Live Running Tracker</title>
   <link rel="icon" type="image/png" href="/static/finlab/Frontend/xhtml/images/Logo-traderbro-bgremove.png">
-  <script src="/static/js/xlsx.full.min.js"></script>
-  <script src="/static/finlab/vendor/chart-js/chart.bundle.min.js"></script>
-  <script src="/static/js/admin-error-popup.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-
-    *,
-    *::before,
-    *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 
     body {
       background: radial-gradient(circle at top left, #132238, #050816 60%);
@@ -26,798 +16,411 @@
     }
 
     /* ── TOPBAR ── */
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 25px;
-    }
-
-    .title {
-      font-size: 28px;
-      font-weight: 700;
-      letter-spacing: .5px;
-    }
-
-    .subtitle {
-      color: #9db0c7;
-      margin-top: 5px;
-      font-size: 13px;
-    }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; }
+    .title   { font-size:28px; font-weight:700; letter-spacing:.5px; }
+    .subtitle{ color:#9db0c7; margin-top:5px; font-size:13px; }
 
     /* ── CARD ── */
     .card {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(15,23,42,0.75);
+      border: 1px solid rgba(255,255,255,0.08);
       backdrop-filter: blur(18px);
       border-radius: 24px;
       padding: 22px;
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.45);
       overflow: hidden;
     }
 
     /* ── CONTROLS ── */
-    .controls {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
+    .controls { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:18px; }
 
     input {
-      width: 90px;
-      padding: 10px 12px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      background: #0f172a !important;
-      color: #fff !important;
-      font-size: 15px;
-      font-weight: 700;
-      outline: none;
-      text-align: center;
-      -webkit-text-fill-color: #fff !important;
+      width:90px; padding:10px 12px;
+      border:1px solid rgba(255,255,255,0.08); border-radius:10px;
+      background:#0f172a !important; color:#fff !important;
+      font-size:15px; font-weight:700; outline:none; text-align:center;
+      -webkit-text-fill-color:#fff !important;
     }
-
-    input::placeholder {
-      color: #94a3b8;
-    }
+    input::placeholder { color:#94a3b8; }
 
     button {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 18px;
-      cursor: pointer;
-      color: white;
-      font-weight: 600;
-      transition: .25s;
-      font-size: 14px;
+      border:none; border-radius:10px; padding:10px 18px;
+      cursor:pointer; color:white; font-weight:600;
+      transition:.25s; font-size:14px;
     }
-
-    button:hover {
-      transform: translateY(-2px);
-      opacity: .92;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-    }
-
-    .btn-download {
-      background: linear-gradient(135deg, #0f766e, #0d9488);
-    }
-
-    .btn-admin {
-      background: linear-gradient(135deg, #7c3aed, #6d28d9);
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .btn-download-space {
-      background: linear-gradient(135deg, #0284c7, #0369a1);
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    /* ── GRAPH COMPARISON ── */
-    .graph-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 20px;
-    }
-
-    .graph-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #60a5fa;
-    }
-
-    .graph-subtitle {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 4px;
-    }
-
-    .graph-selectors {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .select-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .select-group label {
-      font-size: 11px;
-      font-weight: 600;
-      color: #cbd5e1;
-      text-transform: uppercase;
-      letter-spacing: .5px;
-    }
-
-    .graph-select {
-      background: #0f172a;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .col-1-select {
-      border-color: #3b82f6;
-      color: #60a5fa;
-    }
-
-    .col-2-select {
-      border-color: #10b981;
-      color: #34d399;
-    }
-
-    .chart-wrapper {
-      position: relative;
-      width: 100%;
-      height: 340px;
-    }
-
-    /* ── MODALS ── */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(5, 8, 22, 0.85);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal-card {
-      background: #0f172a;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 20px;
-      padding: 28px;
-      width: 100%;
-      max-width: 480px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      text-align: center;
-    }
-
-    .modal-card.modal-lg {
-      max-width: 680px;
-      text-align: left;
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 20px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .modal-close {
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      font-size: 20px;
-      cursor: pointer;
-      padding: 4px;
-    }
-
-    .modal-close:hover {
-      color: #fff;
-    }
-
-    .modal-icon {
-      font-size: 48px;
-      margin-bottom: 14px;
-    }
-
-    .modal-title {
-      font-size: 20px;
-      font-weight: 700;
-      color: #38bdf8;
-      margin-bottom: 8px;
-    }
-
-    .modal-desc {
-      font-size: 13px;
-      color: #94a3b8;
-      line-height: 1.6;
-      margin-bottom: 24px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-    }
-
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.1);
-      color: #cbd5e1;
-    }
-
-    .dl-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 380px;
-      overflow-y: auto;
-    }
-
-    .dl-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-      padding: 14px 18px;
-      transition: .2s;
-    }
-
-    .dl-item:hover {
-      background: rgba(37, 99, 235, 0.08);
-      border-color: rgba(37, 99, 235, 0.3);
-    }
-
-    .dl-item-info {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .dl-item-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: #f1f5f9;
-    }
-
-    .dl-item-sub {
-      font-size: 12px;
-      color: #94a3b8;
-    }
-
-    .dl-btn {
-      background: linear-gradient(135deg, #10b981, #059669);
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: white;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .dl-btn:hover {
-      opacity: 0.9;
-    }
+    button:hover { transform:translateY(-2px); opacity:.92; }
+    .btn-primary  { background:linear-gradient(135deg,#2563eb,#1d4ed8); }
+    .btn-download { background:linear-gradient(135deg,#0f766e,#0d9488); }
+    .btn-admin    { background:linear-gradient(135deg,#7c3aed,#6d28d9); padding:12px 22px; border-radius:12px; font-size:14px; font-weight:700; }
 
     /* ── STATUS BAR ── */
     #loading {
-      margin-bottom: 16px;
-      padding: 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      color: #ffe082;
-      font-size: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom:16px; padding:14px; border-radius:12px;
+      background:rgba(255,255,255,0.05); color:#ffe082; font-size:14px;
+      border:1px solid rgba(255,255,255,0.08);
     }
 
     /* ── TABLE ── */
-    .table-wrap {
-      overflow: auto;
-      border-radius: 16px;
-      max-height: calc(100vh - 260px);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 1400px;
-    }
+    .table-wrap { overflow:auto; border-radius:16px; max-height:calc(100vh - 260px); }
+    table { width:100%; border-collapse:collapse; min-width:2500px; }
 
     thead th {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-      background: linear-gradient(135deg, #0f172a, #132238);
-      color: #dbeafe;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 13px 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      white-space: nowrap;
+      position:sticky; top:0; z-index:5;
+      background:linear-gradient(135deg,#0f172a,#132238);
+      color:#dbeafe; font-size:12px; font-weight:700;
+      padding:13px 8px; border-bottom:1px solid rgba(255,255,255,0.08);
+      white-space:nowrap;
     }
-
     tbody td {
-      padding: 11px 8px;
-      text-align: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      font-size: 12px;
-      white-space: nowrap;
+      padding:11px 8px; text-align:center;
+      border-bottom:1px solid rgba(255,255,255,0.05); font-size:12px;
+      white-space:nowrap;
     }
-
-    tbody tr:nth-child(even) {
-      background: rgba(255, 255, 255, 0.02);
-    }
-
-    tbody tr:hover {
-      background: rgba(37, 99, 235, 0.08);
-    }
+    tbody tr:nth-child(even) { background:rgba(255,255,255,0.02); }
+    tbody tr:hover { background:rgba(37,99,235,0.08); }
 
     /* Strike column */
-    td:nth-child(8),
-    th:nth-child(8) {
-      background: #0f172a;
-      color: #60a5fa;
-      font-weight: 700;
-    }
+    td:nth-child(8), th:nth-child(8) { background:#0f172a; color:#60a5fa; font-weight:700; }
 
     /* Running cell colours */
-    .cell-pos {
-      background: #166534 !important;
-      color: white;
-      font-weight: 700;
-    }
+    .cell-pos { background:#166534 !important; color:white; font-weight:700; }
+    .cell-neg { background:#b91c1c !important; color:white; font-weight:700; }
+    .cell-pending { color:#888; font-style:italic; }
 
-    .cell-neg {
-      background: #b91c1c !important;
-      color: white;
-      font-weight: 700;
-    }
+    ::-webkit-scrollbar { height:8px; width:8px; }
+    ::-webkit-scrollbar-thumb { background:#1e3a5f; border-radius:20px; }
+    ::-webkit-scrollbar-track { background:#08101f; }
 
-    .cell-pending {
-      color: #888;
-      font-style: italic;
-    }
-
-    ::-webkit-scrollbar {
-      height: 8px;
-      width: 8px;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: #1e3a5f;
-      border-radius: 20px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: #08101f;
-    }
-
-    @media(max-width:768px) {
-      .title {
-        font-size: 22px;
-      }
-
-      body {
-        padding: 14px;
-      }
-
-      button,
-      input {
-        width: 100%;
-      }
-
-      .controls {
-        flex-direction: column;
-        align-items: stretch;
-      }
+    @media(max-width:768px){
+      .title{font-size:22px;} body{padding:14px;}
+      button,input{width:100%;} .controls{flex-direction:column;align-items:stretch;}
     }
   </style>
 </head>
-
 <body>
 
-  <div class="topbar">
-    <div>
-      <div class="title">📊 Live Running (ATM)</div>
-      <div class="subtitle">TraderBro Live Market Recorder</div>
-    </div>
-    <div style="display:flex; gap:10px;">
-      <button class="btn-download-space" onclick="openDownloadSpace()">📁 Download Space</button>
-      <button class="btn-admin" onclick="window.location.href='/admin'">⚙ Admin Panel</button>
-    </div>
+<div class="topbar">
+  <div>
+    <div class="title">📊 Live Running (ATM)</div>
+    <div class="subtitle">TraderBro Live Market Recorder</div>
+  </div>
+  <button class="btn-admin" onclick="window.location.href='/admin'">⚙ Admin Panel</button>
+</div>
+
+<div class="card">
+  <div class="controls">
+    <input type="number" id="interval" value="15" min="1">
+    <button class="btn-primary"  onclick="setIntervalTime()">⚡ Set Interval</button>
+    <button class="btn-download" onclick="downloadExcel()">⬇ Download Excel</button>
   </div>
 
-  <div class="card">
-    <div class="controls">
-      <label for="interval"
-        style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">Interval
-        (seconds)</label>
-      <input type="number" id="interval" value="15" min="1" aria-label="Interval in seconds">
-      <button class="btn-primary" onclick="setIntervalTime()">⚡ Set Interval</button>
-      <button class="btn-download" onclick="downloadExcel()">⬇ Download Excel</button>
-    </div>
-
-    <div id="loading">
-      ⏰ Live values are generated from 9:16 AM to 2 PM IST and remain visible till next trading session.
-    </div>
-
-    <div class="table-wrap">
-      <table id="main-table">
-        <thead>
-          <tr>
-            <th>Date Time</th>
-            <th>Expiry</th>
-            <th>CE LTP</th>
-            <th>CE Δ</th>
-            <th>CE Γ</th>
-            <th>CE Θ</th>
-            <th>CE V</th>
-            <th>STRIKE</th>
-            <th>PE LTP</th>
-            <th>PE Δ</th>
-            <th>PE Γ</th>
-            <th>PE Θ</th>
-            <th>PE V</th>
-            <th>Delta Ratio</th>
-            <th>Index LTP</th>
-            <th>Reference</th>
-            <th>Stretched</th>
-            <th>Difference</th>
-            <th>Diff Prev</th>
-            <th>Running</th>
-          </tr>
-        </thead>
-        <tbody id="tbl"></tbody>
-      </table>
-    </div>
+  <div id="loading">
+    ⏰ Live values are generated from 9:16 AM to 3:30 PM IST and remain visible till next trading session.
   </div>
 
-  <!-- ── GRAPH COMPARISON CARD ── -->
-  <div class="card graph-card" style="margin-top: 24px;">
-    <div class="graph-header">
-      <div>
-        <div class="graph-title">📈 Real-Time Column Comparison Graph</div>
-        <div class="graph-subtitle">Select columns & axis step differences to compare data points and quantitative trends</div>
-      </div>
-      <div class="graph-selectors">
-        <div class="select-group">
-          <label for="colSelect1">Left Column (Line 1):</label>
-          <select id="colSelect1" class="graph-select col-1-select" onchange="updateComparisonChart()">
-            <option value="ce_ltp" selected>CE LTP</option>
-            <option value="ce_delta">CE Δ</option>
-            <option value="ce_gamma">CE Γ</option>
-            <option value="ce_theta">CE Θ</option>
-            <option value="ce_vega">CE V</option>
-            <option value="strike">STRIKE</option>
-            <option value="pe_ltp">PE LTP</option>
-            <option value="pe_delta">PE Δ</option>
-            <option value="pe_gamma">PE Γ</option>
-            <option value="pe_theta">PE Θ</option>
-            <option value="pe_vega">PE V</option>
-            <option value="delta_ratio">Delta Ratio</option>
-            <option value="index_ltp">Index LTP</option>
-            <option value="reference">Reference</option>
-            <option value="stretched">Stretched</option>
-            <option value="difference">Difference</option>
-            <option value="diff_prev">Diff Prev</option>
-            <option value="running">Running</option>
-          </select>
-        </div>
-        <div class="select-group">
-          <label for="stepSelect1">Left Step / Diff:</label>
-          <select id="stepSelect1" class="graph-select col-1-select" onchange="updateComparisonChart()">
-            <option value="auto" selected>Auto (Smart)</option>
-            <option value="0.01">0.01</option>
-            <option value="0.05">0.05</option>
-            <option value="0.1">0.1</option>
-            <option value="0.25">0.25</option>
-            <option value="0.5">0.5</option>
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="5">5</option>
-            <option value="10">10</option>
-            <option value="25">25</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-            <option value="250">250</option>
-            <option value="500">500</option>
-            <option value="1000">1,000</option>
-            <option value="2500">2,500</option>
-            <option value="5000">5,000</option>
-            <option value="10000">10,000</option>
-          </select>
-        </div>
-        <div class="select-group">
-          <label for="colSelect2">Right Column (Line 2):</label>
-          <select id="colSelect2" class="graph-select col-2-select" onchange="updateComparisonChart()">
-            <option value="ce_ltp">CE LTP</option>
-            <option value="ce_delta">CE Δ</option>
-            <option value="ce_gamma">CE Γ</option>
-            <option value="ce_theta">CE Θ</option>
-            <option value="ce_vega">CE V</option>
-            <option value="strike">STRIKE</option>
-            <option value="pe_ltp" selected>PE LTP</option>
-            <option value="pe_delta">PE Δ</option>
-            <option value="pe_gamma">PE Γ</option>
-            <option value="pe_theta">PE Θ</option>
-            <option value="pe_vega">PE V</option>
-            <option value="delta_ratio">Delta Ratio</option>
-            <option value="index_ltp">Index LTP</option>
-            <option value="reference">Reference</option>
-            <option value="stretched">Stretched</option>
-            <option value="difference">Difference</option>
-            <option value="diff_prev">Diff Prev</option>
-            <option value="running">Running</option>
-          </select>
-        </div>
-        <div class="select-group">
-          <label for="stepSelect2">Right Step / Diff:</label>
-          <select id="stepSelect2" class="graph-select col-2-select" onchange="updateComparisonChart()">
-            <option value="auto" selected>Auto (Smart)</option>
-            <option value="0.01">0.01</option>
-            <option value="0.05">0.05</option>
-            <option value="0.1">0.1</option>
-            <option value="0.25">0.25</option>
-            <option value="0.5">0.5</option>
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="5">5</option>
-            <option value="10">10</option>
-            <option value="25">25</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-            <option value="250">250</option>
-            <option value="500">500</option>
-            <option value="1000">1,000</option>
-            <option value="2500">2,500</option>
-            <option value="5000">5,000</option>
-            <option value="10000">10,000</option>
-          </select>
-        </div>
-      </div>
-    </div>
-    <div class="chart-wrapper">
-      <canvas id="comparisonChart" height="320"></canvas>
-    </div>
+  <div class="table-wrap">
+    <table id="main-table">
+      <thead>
+        <tr>
+          <th>Date Time</th>
+          <th>Expiry</th>
+          <th>CE LTP</th>
+          <th>CE Δ</th>
+          <th>CE Γ</th>
+          <th>CE Θ</th>
+          <th>CE V</th>
+          <th>STRIKE</th>
+          <th>PE LTP</th>
+          <th>PE Δ</th>
+          <th>PE Γ</th>
+          <th>PE Θ</th>
+          <th>PE V</th>
+          <th>Delta Ratio</th>
+          <th>Index LTP</th>
+          <th>Reference</th>
+          <th>Stretched</th>
+          <th>Difference</th>
+          <th>Diff Prev</th>
+          <th>Running</th>
+          <th>BBI(R)®</th>
+          <th>VIX</th>
+          <th>Plan</th>
+          <th>F_Max</th>
+          <th>F_Min</th>
+          <th>Max_Chg</th>
+          <th>Min_Chg</th>
+          <th>Direction</th>
+          <th>F_Sig</th>
+          <th>Rational</th>
+          <th>Evaluate</th>
+          <th>CumEval</th>
+          <th>Penitration</th>
+          <th>Conclusion</th>
+        </tr>
+      </thead>
+      <tbody id="tbl"></tbody>
+    </table>
   </div>
+</div>
 
-  <!-- ── MARKET CLOSE AUTO-SAVE POPUP MODAL ── -->
-  <div id="marketCloseModal" class="modal-overlay" style="display:none;">
-    <div class="modal-card">
-      <div class="modal-icon">⏰</div>
-      <h3 class="modal-title">Market Session Ended</h3>
-      <p class="modal-desc">All simple recorder data for today has been automatically saved to Excel! You can view and download all historical market Excel files in the Download Space.</p>
-      <div class="modal-actions">
-        <button class="btn-primary" onclick="openDownloadSpace(); closeMarketCloseModal();">📁 Open Download Space</button>
-        <button class="btn-secondary" onclick="closeMarketCloseModal()">Close</button>
-      </div>
-    </div>
-  </div>
+<script>
+/* ════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════ */
+let records     = [];   // full server records (all columns)
+let intervalSec = 15;
+let autoTimer   = null;
 
-  <!-- ── DOWNLOAD SPACE MODAL ── -->
-  <div id="downloadSpaceModal" class="modal-overlay" style="display:none;">
-    <div class="modal-card modal-lg">
-      <div class="modal-header">
-        <div>
-          <h3 class="modal-title">📁 Download Space — Saved Excel Files</h3>
-          <p class="modal-desc" style="margin-bottom:0;">Access and download all market session Excel files</p>
-        </div>
-        <button class="modal-close" onclick="closeDownloadSpace()">✕</button>
-      </div>
-      <div class="modal-body">
-        <div id="simple-dl-list" class="dl-grid">
-          <div style="text-align:center; color:#9db0c7; padding:20px;">Loading available files…</div>
-        </div>
-      </div>
-    </div>
-  </div>
+// Market-close auto-save guard — fires once per session after 15:30 IST
+let _marketCloseSaved = false;
 
-  <script>
-    /* ════════════════════════════════════════════
-       STATE
-    ════════════════════════════════════════════ */
-    let records = [];   // full server records (all columns)
-    let intervalSec = 15;
-    let autoTimer = null;
+/* ════════════════════════════════════════════
+   MARKET HOURS HELPERS
+════════════════════════════════════════════ */
+function getISTTime() {
+  const now = new Date();
+  const istOffset = 5.5 * 60 * 60 * 1000;
+  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+  return new Date(utc + istOffset);
+}
 
-    // Market-close auto-save guard — fires once per session after 15:30 IST
-    let _marketCloseSaved = false;
+function isMarketOpen() {
+  const ist  = getISTTime();
+  const mins = ist.getHours() * 60 + ist.getMinutes();
+  return mins >= (9 * 60 + 16) && mins <= (15 * 60 + 30);
+}
 
-    /* ════════════════════════════════════════════
-       MARKET HOURS HELPERS
-    ════════════════════════════════════════════ */
-    function getISTTime() {
-      const now = new Date();
-      const istOffset = 5.5 * 60 * 60 * 1000;
-      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-      return new Date(utc + istOffset);
+function isJustAfterMarketClose() {
+  const ist  = getISTTime();
+  const mins = ist.getHours() * 60 + ist.getMinutes();
+  // 5-minute window: 15:30 to 15:35
+  return mins >= (15 * 60 + 30) && mins <= (15 * 60 + 35);
+}
+
+/* ════════════════════════════════════════════
+   MARKET CLOSE AUTO-SAVE
+════════════════════════════════════════════ */
+async function checkMarketCloseAutoSave() {
+  if (_marketCloseSaved) return;
+  if (!isJustAfterMarketClose()) return;
+  if (records.length === 0) return;
+
+  _marketCloseSaved = true;
+  console.log('⏰ Market closed — triggering auto-save…');
+
+  try {
+    await fetch('/api/admin/trigger-excel-save', {
+      method: 'POST',
+      credentials: 'include'
+    });
+    console.log('✅ Server-side Excel save triggered.');
+  } catch (e) {
+    console.log('Server save attempted:', e.message);
+  }
+}
+
+/* ════════════════════════════════════════════
+   SET INTERVAL
+════════════════════════════════════════════ */
+async function setIntervalTime() {
+  const btn = event.target;
+  const val = parseInt(document.getElementById("interval").value);
+  if (!val || val < 1) { alert("Invalid interval"); return; }
+  btn.disabled = true; btn.innerText = "Updating…";
+  try {
+    const res  = await fetch("/api/set-interval", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({interval: val})
+    });
+    const data = await res.json();
+    if (data.success) {
+      intervalSec = val;
+      restartTimer();
+      alert("Interval updated to " + val + "s");
+    } else {
+      alert("Update failed: " + (data.error || "unknown"));
     }
+  } catch(e) { alert("Network error"); }
+  btn.disabled = false; btn.innerText = "⚡ Set Interval";
+}
 
-    function isMarketOpen() {
-      const ist = getISTTime();
-      const mins = ist.getHours() * 60 + ist.getMinutes();
-      return mins >= (9 * 60 + 16) && mins <= (14 * 60 + 30);
-    }
+/* ════════════════════════════════════════════
+   BBI(R)® COMPUTATION
+   Same BBI formula as dashboard — computed from Running values.
+   This IS BBI(R), derived from the Running column.
+   + All derived strategy columns.
+════════════════════════════════════════════ */
+function computeAllDerived(rows) {
+  // ─── STEP 1: Compute BBI(R) from Running values ───
+  let bbiAcc = 0;
+  let prevBbi = null;
+  let prevRunning = null;
 
-    function isJustAfterMarketClose() {
-      const ist = getISTTime();
-      const mins = ist.getHours() * 60 + ist.getMinutes();
-      return mins >= (14 * 60 + 0) && mins <= (14 * 60 + 30);
-    }
+  for (let i = 0; i < rows.length; i++) {
+    let rVal = parseFloat(rows[i].running || 0);
 
-    /* ════════════════════════════════════════════
-       MARKET CLOSE AUTO-SAVE
-       After 15:30 IST, trigger server-side Excel save
-       (via admin endpoint; also download locally for
-        the user currently viewing this page).
-    ════════════════════════════════════════════ */
-    async function checkMarketCloseAutoSave() {
-      if (_marketCloseSaved) return;
-      if (!isJustAfterMarketClose()) return;
-      if (records.length === 0) return;
-
-      _marketCloseSaved = true;
-      console.log('⏰ Market closed — triggering auto-save…');
-
-      // 1. Trigger server-side Excel save for simple recorder (stores to simple_excel_exports)
-      try {
-        await fetch('/api/admin/trigger-simple-excel-save', {
-          method: 'POST',
-          credentials: 'include'
-        });
-        console.log('✅ Server-side Simple Excel save triggered.');
-        // 2. Open market close notification pop-up
-        openMarketCloseModal();
-      } catch (e) {
-        console.log('Server save attempted:', e.message);
+    if (i === 0) {
+      rows[i]._bbi = null;
+      prevRunning = rVal;
+    } else if (i >= 1 && i <= 6) {
+      bbiAcc += rVal;
+      rows[i]._bbi = null;
+      if (i === 6) {
+        let avg = bbiAcc / 6;
+        rows[i]._bbi = avg;
+        prevBbi = avg;
       }
+      prevRunning = rVal;
+    } else {
+      let currentBbi = prevBbi + rVal - prevRunning;
+      rows[i]._bbi = currentBbi;
+      prevBbi = currentBbi;
+      prevRunning = rVal;
+    }
+  }
+
+  // ─── STEP 2: Compute F_Max, F_Min, Max_Chg, Min_Chg, Direction ───
+  let fMax = null;
+  let fMin = null;
+
+  for (let i = 0; i < rows.length; i++) {
+    const bbi = rows[i]._bbi;
+
+    if (bbi !== null && bbi !== undefined) {
+      // Running max/min of BBI(R)
+      if (fMax === null || bbi > fMax) fMax = bbi;
+      if (fMin === null || bbi < fMin) fMin = bbi;
+
+      rows[i]._fmax    = parseFloat(fMax.toFixed(2));
+      rows[i]._fmin    = parseFloat(fMin.toFixed(2));
+      rows[i]._max_chg = parseFloat(Math.abs(fMax).toFixed(2));
+      rows[i]._min_chg = parseFloat(Math.abs(fMin).toFixed(2));
+
+      // Direction: Excel =IF(J10<K10,"PUT","CALL")  → Max_Chg < Min_Chg → PUT
+      rows[i]._direction = rows[i]._max_chg < rows[i]._min_chg ? "PUT" : "CALL";
+    } else {
+      rows[i]._fmax = null;
+      rows[i]._fmin = null;
+      rows[i]._max_chg = null;
+      rows[i]._min_chg = null;
+      rows[i]._direction = null;
     }
 
-    /* ════════════════════════════════════════════
-       SET INTERVAL
-    ════════════════════════════════════════════ */
-    async function setIntervalTime() {
-      const btn = event.target;
-      const val = parseInt(document.getElementById("interval").value);
-      if (!val || val < 1) { alert("Invalid interval"); return; }
-      btn.disabled = true; btn.innerText = "Updating…";
-      try {
-        const res = await fetch("/api/set-interval", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ interval: val })
-        });
-        const data = await res.json();
-        if (data.success) {
-          intervalSec = val;
-          restartTimer();
-          alert("Interval updated to " + val + "s");
-        } else {
-          alert("Update failed: " + (data.error || "unknown"));
-        }
-      } catch (e) { alert("Network error"); }
-      btn.disabled = false; btn.innerText = "⚡ Set Interval";
+    // ─── F_Sig ───
+    // Excel: =IF(G8="Follow Values",L8,IF(G8="Plan Reversal",IF(L8="CALL","PUT",IF(L8="PUT","CALL"))))
+    const plan = rows[i].plan;
+    const dir  = rows[i]._direction;
+    if (plan === "Follow Values" && dir) {
+      rows[i]._f_sig = dir;
+    } else if (plan === "Plan Reversal" && dir) {
+      rows[i]._f_sig = dir === "CALL" ? "PUT" : "CALL";
+    } else {
+      rows[i]._f_sig = null;
     }
 
-    /* ════════════════════════════════════════════
-       PROCESS RUNNING RECORDS
-       - Scans difference column until a value falls in range: [-40 to -20] or [+20 to +40]
-       - Until that first in-range row is reached, running column prints "-"
-       - On the first in-range row, running value is set to 0
-       - After that, normal calculation flow carries on continuously
-    ════════════════════════════════════════════ */
-    function processRunningRecords(rawRecords) {
-      if (!rawRecords || rawRecords.length === 0) return [];
-
-      const records = rawRecords.map(r => ({ ...r }));
-
-      // Find the first index where difference is in range: [-40..-20] or [20..40]
-      let startIdx = -1;
-      for (let i = 0; i < records.length; i++) {
-        const diff = parseFloat(records[i].difference);
-        if (!isNaN(diff) && ((diff >= -40 && diff <= -20) || (diff >= 20 && diff <= 40))) {
-          startIdx = i;
-          break;
-        }
-      }
-
-      if (startIdx === -1) {
-        // No difference value in range yet: print "-" for all running values
-        for (let i = 0; i < records.length; i++) {
-          records[i].diff_prev = 0;
-          records[i].running = "-";
-          records[i].isSkipped = true;
-        }
+    // ─── Rational ───
+    // Excel: =IF(K12/J12>1.5,"GTR02","SideWays")  → Min_Chg / Max_Chg > 1.5
+    if (rows[i]._max_chg !== null && rows[i]._min_chg !== null) {
+      let ratio;
+      if (rows[i]._max_chg === 0) {
+        ratio = rows[i]._min_chg > 0 ? Infinity : 0;
       } else {
-        // Print "-" for all rows before the first in-range difference value
-        for (let i = 0; i < startIdx; i++) {
-          records[i].diff_prev = 0;
-          records[i].running = "-";
-          records[i].isSkipped = true;
-        }
-
-        // First in-range row sets running value to 0
-        records[startIdx].diff_prev = 0;
-        records[startIdx].running = 0;
-        records[startIdx].isSkipped = false;
-
-        // Normal accumulation flow carries on for all subsequent rows
-        let accum = 0;
-        for (let i = startIdx + 1; i < records.length; i++) {
-          const prevDiff = parseFloat(records[i - 1].difference) || 0;
-          const currDiff = parseFloat(records[i].difference) || 0;
-          const diffChange = currDiff - prevDiff;
-          accum += diffChange;
-          records[i].diff_prev = diffChange;
-          records[i].running = accum;
-          records[i].isSkipped = false;
-        }
+        ratio = rows[i]._min_chg / rows[i]._max_chg;
       }
-
-      return records;
+      rows[i]._rational = ratio > 1.5 ? "GTR02" : "SideWays";
+    } else {
+      rows[i]._rational = null;
     }
 
-    /* ════════════════════════════════════════════
-       BUILD ONE TABLE ROW
-    ════════════════════════════════════════════ */
-    function buildRow(r, isPending) {
-      const showPending = isPending && isMarketOpen();
-
-      const isSkipped = r.isSkipped || r.running === "-";
-      let runDisplay = "—";
-      let runCls = "";
-
-      if (showPending) {
-        runCls = "cell-pending";
-        runDisplay = "—";
-      } else if (isSkipped) {
-        runDisplay = "-";
-        runCls = "";
-      } else {
-        const runVal = parseFloat(r.running);
-        if (!isNaN(runVal)) {
-          runDisplay = runVal.toFixed(2);
-          if (runVal > 0) runCls = "cell-pos";
-          else if (runVal < 0) runCls = "cell-neg";
+    // ─── Evaluate ───
+    // Excel: =IFERROR(((((C9-C10)*(D9-D10))/(E9-E10))*10000),0)
+    // C=Index LTP, D=VIX, E=BBI(R)
+    // ((Prev Index LTP - Curr Index LTP) * (Prev VIX - Curr VIX)) / (Prev BBI(R) - Curr BBI(R)) * 10000
+    rows[i]._evaluate = 0;
+    if (i > 0) {
+      const prevIdx = parseFloat(rows[i - 1].index_ltp);
+      const currIdx = parseFloat(rows[i].index_ltp);
+      const prevVix = parseFloat(rows[i - 1].vix);
+      const currVix = parseFloat(rows[i].vix);
+      const prevBbiVal = rows[i - 1]._bbi;
+      const currBbiVal = rows[i]._bbi;
+      if (
+        !isNaN(prevIdx) && !isNaN(currIdx) &&
+        !isNaN(prevVix) && !isNaN(currVix) &&
+        prevBbiVal !== null && prevBbiVal !== undefined &&
+        currBbiVal !== null && currBbiVal !== undefined
+      ) {
+        const denom = prevBbiVal - currBbiVal;
+        if (denom !== 0) {
+          const evalVal = (((prevIdx - currIdx) * (prevVix - currVix)) / denom) * 10000;
+          rows[i]._evaluate = parseFloat(evalVal.toFixed(4));
         }
       }
+    }
 
-      const diffPrevDisplay = showPending ? "—" : (r.diff_prev === null || r.diff_prev === undefined || r.diff_prev === "" ? "0.00" : Number(r.diff_prev || 0).toFixed(2));
-      const fmt = v => (v === null || v === undefined || v === '') ? "—" : v;
-      return `
+    // ─── CumEval ───
+    // Excel: =IFERROR((IF(M13=M14,(O14+P13),0)),0)
+    // If prev F_Sig === curr F_Sig → curr Evaluate + prev CumEval, else 0
+    if (rows[i]._f_sig !== null) {
+      if (i > 0 && rows[i - 1]._f_sig === rows[i]._f_sig) {
+        const currEval = rows[i]._evaluate || 0;
+        const prevCum  = rows[i - 1]._cum_eval || 0;
+        rows[i]._cum_eval = parseFloat((currEval + prevCum).toFixed(4));
+      } else {
+        rows[i]._cum_eval = 0;
+      }
+    } else {
+      rows[i]._cum_eval = 0;
+    }
+
+    // ─── Penitration ───
+    // Excel: =IF(P11<-700,"GTR-700",IF(P11>700,"GTR700","NonSig"))
+    if (rows[i]._cum_eval < -700) {
+      rows[i]._penitration = "GTR-700";
+    } else if (rows[i]._cum_eval > 700) {
+      rows[i]._penitration = "GTR700";
+    } else {
+      rows[i]._penitration = "NonSig";
+    }
+
+    // ─── Conclusion ───
+    // Excel: =IF(SUM(O14:P14)>10*SUM(O13:P13),CONCATENATE(G14,M14,N14,Q14," Jerk"),CONCATENATE(G14,M14,N14,Q14))
+    // Concatenate: Plan + F_Sig + Rational + Penitration
+    if (!plan || plan === "—" || !rows[i]._f_sig || !rows[i]._rational) {
+      rows[i]._conclusion = null;
+    } else {
+      const planStr = plan;
+      const fSigStr = rows[i]._f_sig;
+      const ratStr  = rows[i]._rational;
+      const penStr  = rows[i]._penitration || "NonSig";
+      const baseConclusion = planStr + fSigStr + ratStr + penStr;
+
+      // Jerk condition: SUM(currEvaluate + currCumEval) > 10 * SUM(prevEvaluate + prevCumEval)
+      let isJerk = false;
+      if (i > 0) {
+        const currSum = (rows[i]._evaluate || 0) + (rows[i]._cum_eval || 0);
+        const prevSum = (rows[i - 1]._evaluate || 0) + (rows[i - 1]._cum_eval || 0);
+        if (currSum > 10 * prevSum) {
+          isJerk = true;
+        }
+      }
+      rows[i]._conclusion = isJerk ? baseConclusion + " Jerk" : baseConclusion;
+    }
+  }
+}
+
+/* ════════════════════════════════════════════
+   BUILD ONE TABLE ROW
+════════════════════════════════════════════ */
+function buildRow(r, isPending) {
+  const runVal = parseFloat(r.running || 0);
+  const runCls = isPending ? "cell-pending"
+               : runVal > 0 ? "cell-pos"
+               : runVal < 0 ? "cell-neg" : "";
+  const fmt = v => (v === null || v === undefined || v === '') ? "—" : v;
+  const fmtN = (v, dp) => (v !== null && v !== undefined && v !== '') ? Number(v).toFixed(dp || 2) : "—";
+  return `
     <td>${fmt(r.datetime)}</td>
     <td>${fmt(r.expiry)}</td>
     <td>${fmt(r.ce_ltp)}</td>
@@ -836,612 +439,337 @@
     <td>${fmt(r.reference)}</td>
     <td>${fmt(r.stretched)}</td>
     <td>${fmt(r.difference)}</td>
-    <td class="${showPending ? 'cell-pending' : ''}">${diffPrevDisplay}</td>
-    <td class="${runCls}">${runDisplay}</td>
+    <td class="${isPending ? 'cell-pending' : ''}">${isPending ? "—" : Number(r.diff_prev || 0).toFixed(2)}</td>
+    <td class="${runCls}">${isPending ? "—" : runVal.toFixed(2)}</td>
+    <td>${r._bbi !== null && r._bbi !== undefined ? parseFloat(r._bbi).toFixed(2) : "—"}</td>
+    <td>${fmt(r.vix)}</td>
+    <td style="color:${r.plan === 'Plan Reversal' ? '#f97316' : r.plan === 'Follow Values' ? '#22d3ee' : '#888'}; font-weight:600">${fmt(r.plan)}</td>
+    <td>${fmtN(r._fmax)}</td>
+    <td>${fmtN(r._fmin)}</td>
+    <td>${fmtN(r._max_chg)}</td>
+    <td>${fmtN(r._min_chg)}</td>
+    <td style="color:${r._direction === 'PUT' ? '#ef4444' : r._direction === 'CALL' ? '#22c55e' : '#888'}; font-weight:700">${fmt(r._direction)}</td>
+    <td style="color:${r._f_sig === 'PUT' ? '#ef4444' : r._f_sig === 'CALL' ? '#22c55e' : '#888'}; font-weight:700">${fmt(r._f_sig)}</td>
+    <td>${fmt(r._rational)}</td>
+    <td>${fmtN(r._evaluate)}</td>
+    <td>${fmtN(r._cum_eval)}</td>
+    <td style="font-weight:600">${fmt(r._penitration)}</td>
+    <td style="font-size:10px">${fmt(r._conclusion)}</td>
   `;
+}
+
+/* ════════════════════════════════════════════
+   LOAD & RENDER
+════════════════════════════════════════════ */
+async function loadLiveData() {
+  try {
+    const res  = await fetch("/api/get-running?t=" + Date.now());
+    const data = await res.json();
+    if (!data.rows || !data.rows.length) return;
+
+    const newRecords = data.rows; // already sorted oldest→newest from server
+
+    // Compute BBI(R) and all derived columns on every load
+    computeAllDerived(newRecords);
+
+    const tbody = document.getElementById("tbl");
+
+    // Incremental update: only one new row arrived
+    if (records.length > 0 && newRecords.length === records.length + 1) {
+      // Re-render previous row (it was pending, now settled)
+      const prevIdx = records.length - 1;
+      const prevTr  = tbody.querySelector(`tr[data-idx="${prevIdx}"]`);
+      if (prevTr) {
+        prevTr.innerHTML = buildRow(newRecords[prevIdx], false);
+      }
+      const tr = document.createElement("tr");
+      tr.setAttribute("data-idx", String(newRecords.length - 1));
+      tr.innerHTML = buildRow(newRecords[newRecords.length - 1], true);
+      tbody.appendChild(tr);
+      records = newRecords;
+      return;
     }
 
-    /* ════════════════════════════════════════════
-       LOAD & RENDER
-    ════════════════════════════════════════════ */
-    async function loadLiveData() {
-      try {
-        const res = await fetch("/api/get-running?t=" + Date.now());
-        if (!res.ok) {
-          console.warn("loadLiveData HTTP error:", res.status);
-          return;
-        }
-        const data = await res.json();
-        if (!data || !data.rows || !data.rows.length) return;
-
-        records = processRunningRecords(data.rows);
-        const tbody = document.getElementById("tbl");
-        tbody.innerHTML = "";
-        records.forEach((r, idx) => {
-          const tr = document.createElement("tr");
-          tr.setAttribute("data-idx", String(idx));
-          tr.innerHTML = buildRow(r, idx === records.length - 1);
-          tbody.appendChild(tr);
-        });
-
-        // Update comparison chart with latest records
-        updateComparisonChart();
-
-      } catch (e) { console.error("loadLiveData:", e); }
-    }
-
-    /* ════════════════════════════════════════════
-       FETCH CYCLE
-    ════════════════════════════════════════════ */
-    async function fetchCycle() {
-      try {
-        const res = await fetch("/api/simple-data");
-        if (!res.ok) {
-          console.warn("fetchCycle HTTP error:", res.status);
-          return;
-        }
-        const data = await res.json();
-        if (data && data.error) {
-          document.getElementById("loading").innerHTML =
-            "⏰ Live values are generated from 9:16 AM to 2:00 PM IST and remain visible till next trading session.";
-          document.getElementById("loading").style.display = "";
-        } else {
-          document.getElementById("loading").style.display = "none";
-        }
-        await loadLiveData();
-        // Check for market-close auto-save on every cycle
-        checkMarketCloseAutoSave();
-      } catch (e) { console.error("fetchCycle:", e); }
-    }
-
-    function restartTimer() {
-      if (autoTimer) clearTimeout(autoTimer);
-      (async function loop() {
-        await fetchCycle();
-        autoTimer = setTimeout(loop, intervalSec * 1000);
-      })();
-    }
-
-    /* ════════════════════════════════════════════
-       LOAD SAVED INTERVAL
-    ════════════════════════════════════════════ */
-    async function loadInterval() {
-      try {
-        const res = await fetch("/api/get-interval");
-        const data = await res.json();
-        if (data.interval && data.interval > 0) {
-          intervalSec = data.interval;
-          document.getElementById("interval").value = intervalSec;
-        }
-      } catch (e) { /* use default 15 */ }
-    }
-
-    /* ════════════════════════════════════════════
-       EXCEL DOWNLOAD — ALL 20 COLUMNS (FIXED)
-       Uses full server records stored in `records`
-    ════════════════════════════════════════════ */
-    function downloadExcel() {
-      if (!records.length) { alert("No data to download yet."); return; }
-
-      const ist = getISTTime();
-      const dateStr = ist.toISOString().slice(0, 10);
-      const dayName = ist.toLocaleDateString("en-IN", { weekday: "long" });
-      const fileName = `TraderBro_LiveRunning_${dateStr}.xlsx`;
-
-      // ── All 21 columns matching LIVE_RUNNING_RECORDS structure ──
-      const headers = [
-        "DateTime", "Expiry",
-        "CE LTP", "CE Delta", "CE Gamma", "CE Theta", "CE Vega",
-        "Strike",
-        "PE LTP", "PE Delta", "PE Gamma", "PE Theta", "PE Vega",
-        "Delta Ratio", "Index LTP", "Volatility Index (VIX)", "Reference", "Stretched", "Difference",
-        "Diff Prev", "Running"
-      ];
-
-      const titleRow = [`TraderBro — Black-Box-Engine  |  Live Running Data  |  ${dateStr}  (${dayName})`];
-      const subRow = ["Market Session: 09:16 AM → 02:00 PM IST  |  traderbro.in"];
-      const blankRow = [];
-
-      const fmtNum = (v) => {
-        if (v === null || v === undefined || v === '') return '';
-        const n = parseFloat(v);
-        return isNaN(n) ? '' : n;
-      };
-
-      const dataRows = records.map((r, idx) => {
-        const isPending = idx === records.length - 1;
-        const isSkipped = r.isSkipped || r.running === "-";
-        const runVal = isPending ? '' : (isSkipped ? '-' : fmtNum(r.running));
-        const diffPrevVal = isPending ? '' : fmtNum(r.diff_prev);
-        return [
-          r.datetime ?? '',
-          r.expiry ?? '',
-          fmtNum(r.ce_ltp),
-          fmtNum(r.ce_delta),
-          fmtNum(r.ce_gamma),
-          fmtNum(r.ce_theta),
-          fmtNum(r.ce_vega),
-          r.strike ?? '',
-          fmtNum(r.pe_ltp),
-          fmtNum(r.pe_delta),
-          fmtNum(r.pe_gamma),
-          fmtNum(r.pe_theta),
-          fmtNum(r.pe_vega),
-          fmtNum(r.delta_ratio),
-          fmtNum(r.index_ltp),
-          fmtNum(r.vix),
-          fmtNum(r.reference),
-          fmtNum(r.stretched),
-          fmtNum(r.difference),
-          isPending ? '' : fmtNum(r.diff_prev),
-          isPending ? '' : fmtNum(r.running),
-        ];
-      });
-
-      const lastSettled = records.length >= 2 ? records[records.length - 2] : null;
-      const finalRunning = lastSettled ? Number(lastSettled.running || 0) : 0;
-      const fv = finalRunning.toFixed(2);
-      const summaryRow = [`Final Running Value: ${finalRunning > 0 ? "+" : ""}${fv}`];
-
-      const wsData = [titleRow, subRow, blankRow, headers, ...dataRows, blankRow, summaryRow];
-
-      // ── Create workbook ──
-      const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.aoa_to_sheet(wsData);
-
-      // Column widths
-      ws["!cols"] = [
-        { wch: 22 }, { wch: 13 },
-        { wch: 9 }, { wch: 10 }, { wch: 10 }, { wch: 11 }, { wch: 9 },
-        { wch: 9 },
-        { wch: 9 }, { wch: 10 }, { wch: 10 }, { wch: 11 }, { wch: 9 },
-        { wch: 12 }, { wch: 11 }, { wch: 22 }, { wch: 11 }, { wch: 12 }, { wch: 11 },
-        { wch: 10 }, { wch: 10 }
-      ];
-
-      // Merge title, sub-title, summary
-      ws["!merges"] = [
-        { s: { r: 0, c: 0 }, e: { r: 0, c: 20 } },
-        { s: { r: 1, c: 0 }, e: { r: 1, c: 20 } },
-        { s: { r: wsData.length - 1, c: 0 }, e: { r: wsData.length - 1, c: 9 } },
-      ];
-
-      // ── Cell styles ──
-      function styleCell(ws, addr, style) { if (ws[addr]) ws[addr].s = style; }
-
-      const HDR_STYLE = {
-        fill: { patternType: "solid", fgColor: { rgb: "090915" } },
-        font: { bold: true, color: { rgb: "02A3FE" }, sz: 10, name: "Arial" },
-        alignment: { horizontal: "center", vertical: "center" },
-        border: {
-          top: { style: "medium", color: { rgb: "02A3FE" } },
-          bottom: { style: "medium", color: { rgb: "02A3FE" } },
-          left: { style: "thin", color: { rgb: "1A1A35" } },
-          right: { style: "thin", color: { rgb: "1A1A35" } },
-        }
-      };
-      const TITLE_STYLE = {
-        fill: { patternType: "solid", fgColor: { rgb: "EB4201" } },
-        font: { bold: true, color: { rgb: "FFFFFF" }, sz: 14, name: "Arial" },
-        alignment: { horizontal: "center", vertical: "center" }
-      };
-      const SUB_STYLE = {
-        fill: { patternType: "solid", fgColor: { rgb: "090915" } },
-        font: { italic: true, color: { rgb: "E8EAF0" }, sz: 10, name: "Arial" },
-        alignment: { horizontal: "center", vertical: "center" }
-      };
-      const POS_STYLE = {
-        fill: { patternType: "solid", fgColor: { rgb: "00291F" } },
-        font: { bold: true, color: { rgb: "00D4AA" }, sz: 10, name: "Arial" },
-        alignment: { horizontal: "center" }
-      };
-      const NEG_STYLE = {
-        fill: { patternType: "solid", fgColor: { rgb: "2D0010" } },
-        font: { bold: true, color: { rgb: "FF4D6D" }, sz: 10, name: "Arial" },
-        alignment: { horizontal: "center" }
-      };
-      const DT_STYLE = {
-        font: { color: { rgb: "FF6B35" }, sz: 10, name: "Arial" },
-        alignment: { horizontal: "center" }
-      };
-      const STRIKE_STYLE = {
-        font: { bold: true, color: { rgb: "02A3FE" }, sz: 10, name: "Arial" },
-        alignment: { horizontal: "center" }
-      };
-      const GOLD_STYLE = {
-        font: { bold: true, color: { rgb: "F5A623" }, sz: 10, name: "Arial" },
-        alignment: { horizontal: "center" }
-      };
-      const NORMAL_STYLE = {
-        font: { color: { rgb: "E8EAF0" }, sz: 10, name: "Arial" },
-        alignment: { horizontal: "center" }
-      };
-
-      // Title + Sub (Excel rows 1, 2)
-      styleCell(ws, "A1", TITLE_STYLE);
-      styleCell(ws, "A2", SUB_STYLE);
-
-      // Header row (Excel row 4)
-      "ABCDEFGHIJKLMNOPQRSTU".split('').forEach(col => styleCell(ws, col + "4", HDR_STYLE));
-
-      // Data rows (start Excel row 5)
-      dataRows.forEach((row, ridx) => {
-        const excelRow = 5 + ridx;
-        const runVal = parseFloat(row[20] || 0);
-        const rowBg = runVal > 0 ? "00291F" : runVal < 0 ? "2D0010" : "0A0A18";
-        const rowFill = { patternType: "solid", fgColor: { rgb: rowBg } };
-        const thin = { style: "thin", color: { rgb: "1A1A35" } };
-        const thinBorder = { left: thin, right: thin, top: thin, bottom: thin };
-
-        "ABCDEFGHIJKLMNOPQRSTU".split('').forEach((col, cidx) => {
-          const addr = col + excelRow;
-          if (!ws[addr]) return;
-          let style;
-          if (cidx === 0) { style = { ...DT_STYLE, fill: rowFill, border: thinBorder }; }
-          else if (cidx === 7) { style = { ...STRIKE_STYLE, fill: rowFill, border: thinBorder }; }
-          else if (cidx === 15) { style = { ...GOLD_STYLE, fill: rowFill, border: thinBorder }; }
-          else if (cidx === 20) {
-            style = runVal > 0 ? { ...POS_STYLE, border: thinBorder }
-              : runVal < 0 ? { ...NEG_STYLE, border: thinBorder }
-                : { ...NORMAL_STYLE, fill: rowFill, border: thinBorder };
-          } else {
-            style = { ...NORMAL_STYLE, fill: rowFill, border: thinBorder };
-          }
-          ws[addr].s = style;
-        });
-      });
-
-      // Summary row style
-      const sumAddr = "A" + wsData.length;
-      const sumRunning = finalRunning;
-      styleCell(ws, sumAddr, {
-        fill: { patternType: "solid", fgColor: { rgb: sumRunning > 0 ? "00291F" : sumRunning < 0 ? "2D0010" : "1A1A35" } },
-        font: { bold: true, color: { rgb: sumRunning > 0 ? "00D4AA" : sumRunning < 0 ? "FF4D6D" : "F5A623" }, sz: 12, name: "Arial" },
-        alignment: { horizontal: "center" }
-      });
-
-      XLSX.utils.book_append_sheet(wb, ws, dateStr);
-      XLSX.writeFile(wb, fileName, { bookType: "xlsx", cellStyles: true });
-    }
-
-    /* ════════════════════════════════════════════
-       INIT
-    ════════════════════════════════════════════ */
-    window.addEventListener("load", async () => {
-      await loadInterval();
-      initComparisonChart();
-      restartTimer();
-      // Also check market-close every minute
-      setInterval(checkMarketCloseAutoSave, 60000);
+    // Full re-render
+    records = newRecords;
+    tbody.innerHTML = "";
+    records.forEach((r, idx) => {
+      const tr = document.createElement("tr");
+      tr.setAttribute("data-idx", String(idx));
+      tr.innerHTML = buildRow(r, idx === records.length - 1);
+      tbody.appendChild(tr);
     });
 
-    /* ════════════════════════════════════════════
-       GRAPH COMPARISON ENGINE (Chart.js)
-    ════════════════════════════════════════════ */
-    let comparisonChart = null;
+  } catch(e) { console.error("loadLiveData:", e); }
+}
 
-    const COLUMN_META = {
-      datetime: { label: "Date Time", key: "datetime" },
-      expiry: { label: "Expiry", key: "expiry" },
-      ce_ltp: { label: "CE LTP", key: "ce_ltp" },
-      ce_delta: { label: "CE Δ", key: "ce_delta" },
-      ce_gamma: { label: "CE Γ", key: "ce_gamma" },
-      ce_theta: { label: "CE Θ", key: "ce_theta" },
-      ce_vega: { label: "CE V", key: "ce_vega" },
-      strike: { label: "STRIKE", key: "strike" },
-      pe_ltp: { label: "PE LTP", key: "pe_ltp" },
-      pe_delta: { label: "PE Δ", key: "pe_delta" },
-      pe_gamma: { label: "PE Γ", key: "pe_gamma" },
-      pe_theta: { label: "PE Θ", key: "pe_theta" },
-      pe_vega: { label: "PE V", key: "pe_vega" },
-      delta_ratio: { label: "Delta Ratio", key: "delta_ratio" },
-      index_ltp: { label: "Index LTP", key: "index_ltp" },
-      reference: { label: "Reference", key: "reference" },
-      stretched: { label: "Stretched", key: "stretched" },
-      difference: { label: "Difference", key: "difference" },
-      diff_prev: { label: "Diff Prev", key: "diff_prev" },
-      running: { label: "Running", key: "running" }
-    };
-
-    function formatFinancialTick(val) {
-      if (val === null || val === undefined || isNaN(val)) return '';
-      const abs = Math.abs(val);
-      if (abs >= 100000) {
-        return (val / 100000).toFixed(2) + 'L';
-      }
-      if (abs >= 1000) {
-        return val.toLocaleString('en-IN', { maximumFractionDigits: 2 });
-      }
-      if (abs >= 10) {
-        return val.toFixed(2);
-      }
-      if (abs >= 1) {
-        return val.toFixed(2);
-      }
-      if (abs > 0) {
-        return val.toFixed(4);
-      }
-      return '0';
+/* ════════════════════════════════════════════
+   FETCH CYCLE
+════════════════════════════════════════════ */
+async function fetchCycle() {
+  try {
+    const res  = await fetch("/api/simple-data");
+    const data = await res.json();
+    if (data.error) {
+      document.getElementById("loading").innerHTML =
+        "⏰ Live values are generated from 9:16 AM to 3:30 PM IST and remain visible till next trading session.";
+      document.getElementById("loading").style.display = "";
+    } else {
+      document.getElementById("loading").style.display = "none";
     }
+    await loadLiveData();
+    checkMarketCloseAutoSave();
+  } catch(e) { console.error("fetchCycle:", e); }
+}
 
-    function calculateSmartStep(minVal, maxVal) {
-      const diff = Math.abs(maxVal - minVal);
-      if (diff === 0) return 1;
-      const rawStep = diff / 5;
-      const steps = [0.001, 0.005, 0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 25000, 50000];
-      for (let s of steps) {
-        if (s >= rawStep) return s;
-      }
-      return Math.pow(10, Math.floor(Math.log10(rawStep)));
+function restartTimer() {
+  if (autoTimer) clearTimeout(autoTimer);
+  (async function loop() {
+    await fetchCycle();
+    autoTimer = setTimeout(loop, intervalSec * 1000);
+  })();
+}
+
+/* ════════════════════════════════════════════
+   LOAD SAVED INTERVAL
+════════════════════════════════════════════ */
+async function loadInterval() {
+  try {
+    const res  = await fetch("/api/get-interval");
+    const data = await res.json();
+    if (data.interval && data.interval > 0) {
+      intervalSec = data.interval;
+      document.getElementById("interval").value = intervalSec;
     }
+  } catch(e) { /* use default 15 */ }
+}
 
-    function initComparisonChart() {
-      const ctx = document.getElementById('comparisonChart');
-      if (!ctx) return;
+/* ════════════════════════════════════════════
+   EXCEL DOWNLOAD — 34 COLUMNS
+   Uses full server records stored in `records`
+════════════════════════════════════════════ */
+function downloadExcel() {
+  if (!records.length) { alert("No data to download yet."); return; }
 
-      comparisonChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: [],
-          datasets: [
-            {
-              label: 'Column 1 (Left Axis)',
-              data: [],
-              borderColor: '#3b82f6',
-              backgroundColor: 'rgba(59, 130, 246, 0.1)',
-              borderWidth: 2,
-              pointRadius: 3,
-              pointHoverRadius: 6,
-              yAxisID: 'y1',
-              tension: 0.2,
-              fill: false
-            },
-            {
-              label: 'Column 2 (Right Axis)',
-              data: [],
-              borderColor: '#10b981',
-              backgroundColor: 'rgba(16, 185, 129, 0.1)',
-              borderWidth: 2,
-              pointRadius: 3,
-              pointHoverRadius: 6,
-              yAxisID: 'y2',
-              tension: 0.2,
-              fill: false
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: {
-            mode: 'index',
-            intersect: false
-          },
-          plugins: {
-            legend: {
-              labels: {
-                color: '#e2e8f0',
-                font: { family: 'Poppins', size: 12, weight: 'bold' }
-              }
-            },
-            tooltip: {
-              backgroundColor: '#0f172a',
-              titleColor: '#60a5fa',
-              bodyColor: '#e2e8f0',
-              borderColor: 'rgba(255, 255, 255, 0.15)',
-              borderWidth: 1,
-              padding: 12,
-              callbacks: {
-                label: function(context) {
-                  const val = context.parsed.y;
-                  return ` ${context.dataset.label}: ${formatFinancialTick(val)} (${val})`;
-                }
-              }
-            }
-          },
-          scales: {
-            x: {
-              grid: { color: 'rgba(255, 255, 255, 0.05)' },
-              ticks: { color: '#94a3b8', font: { size: 10 } }
-            },
-            y1: {
-              type: 'linear',
-              display: true,
-              position: 'left',
-              grid: { color: 'rgba(255, 255, 255, 0.05)' },
-              ticks: {
-                color: '#60a5fa',
-                font: { size: 11, weight: 'bold' },
-                callback: function(value) { return formatFinancialTick(value); }
-              },
-              title: { display: true, color: '#60a5fa', font: { size: 12, weight: 'bold' } }
-            },
-            y2: {
-              type: 'linear',
-              display: true,
-              position: 'right',
-              grid: { drawOnChartArea: false },
-              ticks: {
-                color: '#34d399',
-                font: { size: 11, weight: 'bold' },
-                callback: function(value) { return formatFinancialTick(value); }
-              },
-              title: { display: true, color: '#34d399', font: { size: 12, weight: 'bold' } }
-            }
-          }
-        }
-      });
+  const ist      = getISTTime();
+  const dateStr  = ist.toISOString().slice(0, 10);
+  const dayName  = ist.toLocaleDateString("en-IN", {weekday: "long"});
+  const fileName = `TraderBro_LiveRunning_${dateStr}.xlsx`;
+
+  const headers = [
+    "DateTime", "Expiry",
+    "CE LTP", "CE Delta", "CE Gamma", "CE Theta", "CE Vega",
+    "Strike",
+    "PE LTP", "PE Delta", "PE Gamma", "PE Theta", "PE Vega",
+    "Delta Ratio", "Index LTP", "Reference", "Stretched", "Difference",
+    "Diff Prev", "Running", "BBI(R)®", "VIX", "Plan",
+    "F_Max", "F_Min", "Max_Chg", "Min_Chg", "Direction",
+    "F_Sig", "Rational", "Evaluate", "CumEval", "Penitration", "Conclusion"
+  ];
+
+  const titleRow = [`TraderBro — Black-Box-Engine  |  Live Running Data  |  ${dateStr}  (${dayName})`];
+  const subRow   = ["Market Session: 09:16 AM → 03:30 PM IST  |  traderbro.in"];
+  const blankRow = [];
+
+  const fmtNum = (v) => {
+    if (v === null || v === undefined || v === '') return '';
+    const n = parseFloat(v);
+    return isNaN(n) ? '' : n;
+  };
+
+  // Ensure derived columns are computed for download
+  computeAllDerived(records);
+
+  const dataRows = records.map((r, idx) => {
+    const isPending = idx === records.length - 1;
+    return [
+      r.datetime    ?? '',
+      r.expiry      ?? '',
+      fmtNum(r.ce_ltp),
+      fmtNum(r.ce_delta),
+      fmtNum(r.ce_gamma),
+      fmtNum(r.ce_theta),
+      fmtNum(r.ce_vega),
+      r.strike      ?? '',
+      fmtNum(r.pe_ltp),
+      fmtNum(r.pe_delta),
+      fmtNum(r.pe_gamma),
+      fmtNum(r.pe_theta),
+      fmtNum(r.pe_vega),
+      fmtNum(r.delta_ratio),
+      fmtNum(r.index_ltp),
+      fmtNum(r.reference),
+      fmtNum(r.stretched),
+      fmtNum(r.difference),
+      isPending ? '' : fmtNum(r.diff_prev),
+      isPending ? '' : fmtNum(r.running),
+      r._bbi !== null && r._bbi !== undefined ? fmtNum(r._bbi) : '',
+      fmtNum(r.vix),
+      r.plan ?? '',
+      r._fmax !== null ? fmtNum(r._fmax) : '',
+      r._fmin !== null ? fmtNum(r._fmin) : '',
+      r._max_chg !== null ? fmtNum(r._max_chg) : '',
+      r._min_chg !== null ? fmtNum(r._min_chg) : '',
+      r._direction ?? '',
+      r._f_sig ?? '',
+      r._rational ?? '',
+      fmtNum(r._evaluate),
+      fmtNum(r._cum_eval),
+      r._penitration ?? '',
+      r._conclusion ?? '',
+    ];
+  });
+
+  const lastSettled  = records.length >= 2 ? records[records.length - 2] : null;
+  const finalRunning = lastSettled ? Number(lastSettled.running || 0) : 0;
+  const fv           = finalRunning.toFixed(2);
+  const summaryRow   = [`Final Running Value: ${finalRunning > 0 ? "+" : ""}${fv}`];
+
+  const wsData = [titleRow, subRow, blankRow, headers, ...dataRows, blankRow, summaryRow];
+
+  // ── Create workbook ──
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+  // Column widths (34 columns)
+  ws["!cols"] = [
+    {wch:22},{wch:13},
+    {wch:9},{wch:10},{wch:10},{wch:11},{wch:9},
+    {wch:9},
+    {wch:9},{wch:10},{wch:10},{wch:11},{wch:9},
+    {wch:12},{wch:11},{wch:11},{wch:12},{wch:11},
+    {wch:10},{wch:10},{wch:12},{wch:9},{wch:16},
+    {wch:9},{wch:9},{wch:10},{wch:10},{wch:10},
+    {wch:10},{wch:11},{wch:11},{wch:11},{wch:12},{wch:28}
+  ];
+
+  // Merge title, sub-title, summary (34 cols = 0..33)
+  ws["!merges"] = [
+    {s:{r:0,c:0}, e:{r:0,c:33}},
+    {s:{r:1,c:0}, e:{r:1,c:33}},
+    {s:{r:wsData.length-1,c:0}, e:{r:wsData.length-1,c:9}},
+  ];
+
+  // ── Cell styles ──
+  function styleCell(ws, addr, style) { if (ws[addr]) ws[addr].s = style; }
+
+  const HDR_STYLE = {
+    fill: {patternType:"solid", fgColor:{rgb:"090915"}},
+    font: {bold:true, color:{rgb:"02A3FE"}, sz:10, name:"Arial"},
+    alignment: {horizontal:"center", vertical:"center"},
+    border: {
+      top:    {style:"medium", color:{rgb:"02A3FE"}},
+      bottom: {style:"medium", color:{rgb:"02A3FE"}},
+      left:   {style:"thin",   color:{rgb:"1A1A35"}},
+      right:  {style:"thin",   color:{rgb:"1A1A35"}},
     }
+  };
+  const TITLE_STYLE = {
+    fill: {patternType:"solid", fgColor:{rgb:"EB4201"}},
+    font: {bold:true, color:{rgb:"FFFFFF"}, sz:14, name:"Arial"},
+    alignment: {horizontal:"center", vertical:"center"}
+  };
+  const SUB_STYLE = {
+    fill: {patternType:"solid", fgColor:{rgb:"090915"}},
+    font: {italic:true, color:{rgb:"E8EAF0"}, sz:10, name:"Arial"},
+    alignment: {horizontal:"center", vertical:"center"}
+  };
+  const POS_STYLE = {
+    fill: {patternType:"solid", fgColor:{rgb:"00291F"}},
+    font: {bold:true, color:{rgb:"00D4AA"}, sz:10, name:"Arial"},
+    alignment: {horizontal:"center"}
+  };
+  const NEG_STYLE = {
+    fill: {patternType:"solid", fgColor:{rgb:"2D0010"}},
+    font: {bold:true, color:{rgb:"FF4D6D"}, sz:10, name:"Arial"},
+    alignment: {horizontal:"center"}
+  };
+  const DT_STYLE = {
+    font: {color:{rgb:"FF6B35"}, sz:10, name:"Arial"},
+    alignment: {horizontal:"center"}
+  };
+  const STRIKE_STYLE = {
+    font: {bold:true, color:{rgb:"02A3FE"}, sz:10, name:"Arial"},
+    alignment: {horizontal:"center"}
+  };
+  const NORMAL_STYLE = {
+    font: {color:{rgb:"E8EAF0"}, sz:10, name:"Arial"},
+    alignment: {horizontal:"center"}
+  };
 
-    function updateComparisonChart() {
-      if (!comparisonChart) initComparisonChart();
-      if (!comparisonChart) return;
+  // Title + Sub (Excel rows 1, 2)
+  styleCell(ws, "A1", TITLE_STYLE);
+  styleCell(ws, "A2", SUB_STYLE);
 
-      const col1Key = document.getElementById('colSelect1').value;
-      const col2Key = document.getElementById('colSelect2').value;
-      const step1Sel = document.getElementById('stepSelect1').value;
-      const step2Sel = document.getElementById('stepSelect2').value;
+  const EXCEL_COLS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ", "AA", "AB", "AC", "AD", "AE", "AF", "AG", "AH"];
 
-      const col1Meta = COLUMN_META[col1Key] || { label: col1Key, key: col1Key };
-      const col2Meta = COLUMN_META[col2Key] || { label: col2Key, key: col2Key };
+  // Header row (Excel row 4)
+  EXCEL_COLS.forEach(col => styleCell(ws, col + "4", HDR_STYLE));
 
-      const labels = [];
-      const data1 = [];
-      const data2 = [];
+  // Data rows (start Excel row 5)
+  dataRows.forEach((row, ridx) => {
+    const excelRow = 5 + ridx;
+    const runVal   = parseFloat(row[19] || 0);
+    const rowBg    = runVal > 0 ? "00291F" : runVal < 0 ? "2D0010" : "0A0A18";
+    const rowFill  = {patternType:"solid", fgColor:{rgb: rowBg}};
+    const thin     = {style:"thin", color:{rgb:"1A1A35"}};
+    const thinBorder = {left:thin, right:thin, top:thin, bottom:thin};
 
-      const activeRecords = (records && records.length > 0) ? records : [];
-
-      activeRecords.forEach(r => {
-        let timeLbl = r.datetime || '';
-        if (timeLbl.includes(' ')) timeLbl = timeLbl.split(' ')[1] || timeLbl;
-        labels.push(timeLbl);
-
-        const v1 = parseFloat(r[col1Key]);
-        data1.push(isNaN(v1) ? null : v1);
-
-        const v2 = parseFloat(r[col2Key]);
-        data2.push(isNaN(v2) ? null : v2);
-      });
-
-      // Filter valid numeric values
-      const validData1 = data1.filter(v => v !== null && !isNaN(v));
-      const validData2 = data2.filter(v => v !== null && !isNaN(v));
-
-      // Calculate Left Axis Bounds (y1)
-      if (validData1.length > 0) {
-        let min1 = Math.min(...validData1);
-        let max1 = Math.max(...validData1);
-        if (min1 === max1) {
-          min1 = min1 > 0 ? min1 * 0.95 : min1 - 1;
-          max1 = max1 > 0 ? max1 * 1.05 : max1 + 1;
-        }
-        const span1 = max1 - min1;
-        let padMin1 = min1 - span1 * 0.05;
-        let padMax1 = max1 + span1 * 0.05;
-
-        let step1 = (step1Sel === 'auto') ? calculateSmartStep(padMin1, padMax1) : parseFloat(step1Sel);
-        if (isNaN(step1) || step1 <= 0) step1 = calculateSmartStep(padMin1, padMax1);
-
-        comparisonChart.options.scales.y1.min = Math.floor(padMin1 / step1) * step1;
-        comparisonChart.options.scales.y1.max = Math.ceil(padMax1 / step1) * step1;
-        comparisonChart.options.scales.y1.ticks.stepSize = step1;
+    EXCEL_COLS.forEach((col, cidx) => {
+      const addr = col + excelRow;
+      if (!ws[addr]) return;
+      let style;
+      if      (cidx === 0)  { style = {...DT_STYLE,     fill:rowFill, border:thinBorder}; }
+      else if (cidx === 7)  { style = {...STRIKE_STYLE, fill:rowFill, border:thinBorder}; }
+      else if (cidx === 19) {
+        style = runVal > 0 ? {...POS_STYLE, border:thinBorder}
+              : runVal < 0 ? {...NEG_STYLE, border:thinBorder}
+              : {...NORMAL_STYLE, fill:rowFill, border:thinBorder};
       } else {
-        delete comparisonChart.options.scales.y1.min;
-        delete comparisonChart.options.scales.y1.max;
-        delete comparisonChart.options.scales.y1.ticks.stepSize;
+        style = {...NORMAL_STYLE, fill:rowFill, border:thinBorder};
       }
+      ws[addr].s = style;
+    });
+  });
 
-      // Calculate Right Axis Bounds (y2)
-      if (validData2.length > 0) {
-        let min2 = Math.min(...validData2);
-        let max2 = Math.max(...validData2);
-        if (min2 === max2) {
-          min2 = min2 > 0 ? min2 * 0.95 : min2 - 1;
-          max2 = max2 > 0 ? max2 * 1.05 : max2 + 1;
-        }
-        const span2 = max2 - min2;
-        let padMin2 = min2 - span2 * 0.05;
-        let padMax2 = max2 + span2 * 0.05;
+  // Summary row style
+  const sumAddr    = "A" + wsData.length;
+  const sumRunning = finalRunning;
+  styleCell(ws, sumAddr, {
+    fill: {patternType:"solid", fgColor:{rgb: sumRunning > 0 ? "00291F" : sumRunning < 0 ? "2D0010" : "1A1A35"}},
+    font: {bold:true, color:{rgb: sumRunning > 0 ? "00D4AA" : sumRunning < 0 ? "FF4D6D" : "F5A623"}, sz:12, name:"Arial"},
+    alignment: {horizontal:"center"}
+  });
 
-        let step2 = (step2Sel === 'auto') ? calculateSmartStep(padMin2, padMax2) : parseFloat(step2Sel);
-        if (isNaN(step2) || step2 <= 0) step2 = calculateSmartStep(padMin2, padMax2);
+  XLSX.utils.book_append_sheet(wb, ws, dateStr);
+  XLSX.writeFile(wb, fileName, {bookType:"xlsx", cellStyles:true});
+}
 
-        comparisonChart.options.scales.y2.min = Math.floor(padMin2 / step2) * step2;
-        comparisonChart.options.scales.y2.max = Math.ceil(padMax2 / step2) * step2;
-        comparisonChart.options.scales.y2.ticks.stepSize = step2;
-      } else {
-        delete comparisonChart.options.scales.y2.min;
-        delete comparisonChart.options.scales.y2.max;
-        delete comparisonChart.options.scales.y2.ticks.stepSize;
-      }
+/* ════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════ */
+window.addEventListener("load", async () => {
+  await loadInterval();
+  restartTimer();
+  // Also check market-close every minute
+  setInterval(checkMarketCloseAutoSave, 60000);
+});
 
-      comparisonChart.data.labels = labels;
-      comparisonChart.data.datasets[0].label = `${col1Meta.label} (Left Axis)`;
-      comparisonChart.data.datasets[0].data = data1;
-
-      comparisonChart.data.datasets[1].label = `${col2Meta.label} (Right Axis)`;
-      comparisonChart.data.datasets[1].data = data2;
-
-      comparisonChart.options.scales.y1.title.text = col1Meta.label;
-      comparisonChart.options.scales.y2.title.text = col2Meta.label;
-
-      comparisonChart.update();
-    }
-
-    /* ════════════════════════════════════════════
-       DOWNLOAD SPACE & MARKET CLOSE POPUP
-    ════════════════════════════════════════════ */
-    function openMarketCloseModal() {
-      document.getElementById('marketCloseModal').style.display = 'flex';
-    }
-
-    function closeMarketCloseModal() {
-      document.getElementById('marketCloseModal').style.display = 'none';
-    }
-
-    function openDownloadSpace() {
-      document.getElementById('downloadSpaceModal').style.display = 'flex';
-      loadSimpleDownloads();
-    }
-
-    function closeDownloadSpace() {
-      document.getElementById('downloadSpaceModal').style.display = 'none';
-    }
-
-    async function loadSimpleDownloads() {
-      const container = document.getElementById('simple-dl-list');
-      if (!container) return;
-      container.innerHTML = `<div style="text-align:center; color:#9db0c7; padding:20px;">Fetching Excel files…</div>`;
-
-      try {
-        const res = await fetch('/api/simple-downloads', { credentials: 'include' });
-        if (!res.ok) {
-          container.innerHTML = `<div style="text-align:center; color:#ef4444; padding:20px;">Failed to load files (${res.status}). Please login to access files.</div>`;
-          return;
-        }
-        const data = await res.json();
-        const files = data.files || [];
-
-        if (!files.length) {
-          container.innerHTML = `<div style="text-align:center; color:#94a3b8; padding:20px;">No historical Excel files found. Files are saved automatically after each market session.</div>`;
-          return;
-        }
-
-        container.innerHTML = '';
-        files.forEach(f => {
-          const item = document.createElement('div');
-          item.className = 'dl-item';
-          item.innerHTML = `
-            <div class="dl-item-info">
-              <div class="dl-item-name">📊 TraderBro Live Data — ${f.display_date || f.name}</div>
-              <div class="dl-item-sub">File: <code>${f.name}</code></div>
-            </div>
-            <a href="${f.url}" download class="dl-btn">⬇ Download Excel</a>
-          `;
-          container.appendChild(item);
-        });
-      } catch (e) {
-        console.error('loadSimpleDownloads error:', e);
-        container.innerHTML = `<div style="text-align:center; color:#ef4444; padding:20px;">Error loading files.</div>`;
-      }
-    }
-
-    /* ── Heartbeat so admin can see simple.html users too ── */
-    (function () {
-      async function sendHeartbeat() {
-        try {
-          await fetch('/api/heartbeat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ page: 'simple' })
-          });
-        } catch (e) { }
-      }
-      sendHeartbeat();
-      setInterval(sendHeartbeat, 20000);
-    })();
-  </script>
+/* ── Heartbeat so admin can see simple.html users too ── */
+(function() {
+  async function sendHeartbeat() {
+    try {
+      await fetch('/api/heartbeat', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        credentials: 'include',
+        body: JSON.stringify({ page: 'simple' })
+      });
+    } catch(e) {}
+  }
+  sendHeartbeat();
+  setInterval(sendHeartbeat, 20000);
+})();
+</script>
 </body>
-
 </html>
