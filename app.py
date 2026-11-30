@@ -439,26 +439,26 @@ def fetch_india_vix():
 
 def compute_plan_label(vix_values, current_index):
     """
-    Compare average of first 2 VIX values with rolling average of last 8
+    Compare average of first 2 valid VIX values with rolling average of last 8
     values (including current row).  Starts producing a label once there
     are at least 10 rows (2 baseline + 8 rolling).
     If avg(first 2) > avg(last 8)  →  "Plan Reversal"
     Otherwise                       →  "Follow Values"
-    Returns "—" when there are fewer than 10 rows.
+    Returns "—" when there are fewer than 10 rows or insufficient valid VIX.
     """
     if current_index < 9:          # need indices 0,1 for baseline; 8 rows for rolling
         return "—"
 
-    # Average of first two VIX values
-    first_two = [v for v in vix_values[:2] if v is not None]
+    # Average of first two valid VIX values (India VIX is < 100)
+    first_two = [v for v in vix_values if v is not None and 0 < v < 100][:2]
     if len(first_two) < 2:
         return "—"
     avg_first_two = sum(first_two) / len(first_two)
 
     # Rolling average of previous 7 rows + current row = 8 rows
     window = vix_values[current_index - 7 : current_index + 1]
-    valid  = [v for v in window if v is not None]
-    if len(valid) == 0:
+    valid  = [v for v in window if v is not None and 0 < v < 100]
+    if len(valid) < 8:
         return "—"
     avg_rolling = sum(valid) / len(valid)
 
@@ -466,6 +466,70 @@ def compute_plan_label(vix_values, current_index):
         return "Plan Reversal"
     else:
         return "Follow Values"
+
+
+def repair_corrupted_vix_records(records):
+    """
+    Replace any previously recorded NIFTY-level VIX values (> 100) with real
+    India VIX values from Dhan /charts/intraday (IDX_I securityId 21), or
+    clear them to None if historical intraday candles are unavailable.
+    """
+    if not records:
+        return False
+    has_bad = any(
+        rec.get("vix") is not None and float(rec.get("vix") or 0) > 100
+        for rec in records
+    )
+    if not has_bad:
+        return False
+
+    candle_map = []  # list of (epoch_sec, close_price)
+    try:
+        now_ist = datetime.now(IST)
+        today_str = now_ist.strftime("%Y-%m-%d")
+        res = requests.post(
+            BASE_URL + "/charts/intraday",
+            headers=HEADERS,
+            json={
+                "securityId": "21",
+                "exchangeSegment": "IDX_I",
+                "instrument": "INDEX",
+                "interval": "1",
+                "oi": False,
+                "fromDate": f"{today_str} 09:15:00",
+                "toDate": now_ist.strftime("%Y-%m-%d %H:%M:%S"),
+            },
+            timeout=6,
+        )
+        cdata = res.json()
+        ts_list = cdata.get("timestamp") or []
+        close_list = cdata.get("close") or []
+        for ts, cl in zip(ts_list, close_list):
+            if cl is not None and 0 < float(cl) < 100:
+                candle_map.append((float(ts), round(float(cl), 2)))
+    except Exception as e:
+        print("VIX REPAIR INTRADAY FETCH ERROR:", e)
+
+    for rec in records:
+        val = rec.get("vix")
+        if val is not None and float(val or 0) > 100:
+            replaced = None
+            if candle_map and rec.get("datetime"):
+                try:
+                    dt_naive = datetime.strptime(rec["datetime"], "%Y-%m-%d %H:%M:%S")
+                    dt_ist = IST.localize(dt_naive)
+                    rec_epoch = dt_ist.timestamp()
+                    best_ts, best_cl = min(candle_map, key=lambda x: abs(x[0] - rec_epoch))
+                    if abs(best_ts - rec_epoch) <= 120:
+                        replaced = best_cl
+                except Exception:
+                    pass
+            rec["vix"] = replaced
+
+    all_vix = [rec.get("vix") for rec in records]
+    for idx_r, rec in enumerate(records):
+        rec["plan"] = compute_plan_label(all_vix, idx_r)
+    return True
 CSV_COLUMNS = [
     "DateTime", "Expiry", "Strike",
     "CE_LTP", "CE_Delta", "CE_Gamma", "CE_Theta", "CE_Vega",
@@ -2416,6 +2480,10 @@ def load_existing_records():
             with open(RUNNING_FILE, "r") as f:
                 LIVE_RUNNING_RECORDS = json.load(f)
             print(f"✅ Reloaded {len(LIVE_RUNNING_RECORDS)} records from {RUNNING_FILE}")
+            if repair_corrupted_vix_records(LIVE_RUNNING_RECORDS):
+                with open(RUNNING_FILE, "w") as f:
+                    json.dump(LIVE_RUNNING_RECORDS, f)
+                print("🔧 Repaired corrupted (>100) VIX values in reloaded records")
         except Exception as e:
             print(f"⚠️ Could not reload records: {e}")
             LIVE_RUNNING_RECORDS = []
