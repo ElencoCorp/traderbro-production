@@ -418,18 +418,20 @@ CSV_FILE = "sensex_atm_history.csv"
 
 # ── India VIX fetch ─────────────────────────────────────────────────────
 def fetch_india_vix():
-    """Fetch India VIX LTP from Dhan v2 marketfeed/ltp endpoint."""
+    """Fetch India VIX LTP from Dhan v2 marketfeed/ltp endpoint (IDX_I security ID 21)."""
     try:
         res = requests.post(
             BASE_URL + "/marketfeed/ltp",
             headers=HEADERS,
-            json={"IDX_I": [13]},
+            json={"IDX_I": [21]},
             timeout=5,
         )
         data = res.json()
         if data.get("status") == "success":
-            vix_data = data.get("data", {}).get("IDX_I", {}).get("13", {})
-            return round(float(vix_data.get("last_price", 0)), 2)
+            vix_data = data.get("data", {}).get("IDX_I", {}).get("21", {})
+            price = float(vix_data.get("last_price", 0) or 0)
+            if price > 0:
+                return round(price, 2)
     except Exception as e:
         print("VIX FETCH ERROR:", e)
     return None
