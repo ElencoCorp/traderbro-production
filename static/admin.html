@@ -7,7 +7,6 @@
 
 <!-- GOOGLE FONTS -->
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
-<script src="/static/js/admin-error-popup.js"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -333,9 +332,6 @@ tbody tr:hover td {
     <a href="/admin/token-manager">
       <button class="btn">👥 Token Management</button>
     </a>
-    <a href="/admin-button">
-      <button class="btn" style="background:#7c3aed;">🔴🟢🔘 Button Control</button>
-    </a>
   </div>
 </header>
 
@@ -377,11 +373,34 @@ tbody tr:hover td {
 
     <button class="btn" onclick="applyView()">Apply</button>
     <button class="btn red" onclick="goLive()">Go Live</button>
+
+    <div class="field">
+      <label>Reference Offset (− x)</label>
+      <select id="ref-offset-select" onchange="onRefOffsetSelectChange()">
+        <option value="0.01">0.01</option>
+        <option value="0.02">0.02</option>
+        <option value="0.03">0.03</option>
+        <option value="0.04">0.04</option>
+        <option value="0.05">0.05</option>
+        <option value="0.06" selected>0.06</option>
+        <option value="0.07">0.07</option>
+        <option value="0.08">0.08</option>
+        <option value="0.09">0.09</option>
+        <option value="custom">Custom</option>
+      </select>
+    </div>
+
+    <div class="field" id="ref-offset-custom-wrap" style="display:none;">
+      <label>Custom x</label>
+      <input type="number" id="ref-offset-custom" step="0.001" placeholder="e.g. 0.06" style="width:110px;">
+    </div>
+    <button class="btn green" id="ref-offset-custom-btn" onclick="applyCustomRefOffset()" style="display:none;">Apply Custom</button>
   </div>
 
   <div style="margin-top:10px">
     <span class="badge badge-live">LIVE — Auto refresh</span>
     <span id="refresh-indicator"></span>
+    <span id="ref-offset-status" style="margin-left:12px;color:#38bdf8;font-size:12px;font-weight:600;">Ref Formula: − 0.06</span>
   </div>
 
   <p style="margin-top:6px">
@@ -457,7 +476,7 @@ function buildTableHTML(rows) {
       ">
       🚀 Live market values are available only during market hours
       <br><br>
-      🕘 9:15 AM → 2:00 PM
+      🕘 9:16 AM → 12:00 PM
   </td>
 </tr>`;
 }
@@ -611,7 +630,92 @@ function goLive() {
   startAutoRefresh();
 }
 
+// ── REFERENCE OFFSET CONTROL ───────────────────
+const PRESET_REF_OFFSETS = ["0.01","0.02","0.03","0.04","0.05","0.06","0.07","0.08","0.09"];
+
+function updateRefOffsetUI(val) {
+  const sel = document.getElementById("ref-offset-select");
+  const customWrap = document.getElementById("ref-offset-custom-wrap");
+  const customBtn = document.getElementById("ref-offset-custom-btn");
+  const customInp = document.getElementById("ref-offset-custom");
+  const statusEl = document.getElementById("ref-offset-status");
+
+  const numStr = String(val);
+  if (PRESET_REF_OFFSETS.includes(numStr)) {
+    sel.value = numStr;
+    customWrap.style.display = "none";
+    customBtn.style.display = "none";
+  } else {
+    sel.value = "custom";
+    customWrap.style.display = "";
+    customBtn.style.display = "";
+    customInp.value = numStr;
+  }
+  if (statusEl) statusEl.textContent = `Ref Formula: − ${numStr}`;
+}
+
+async function loadReferenceOffset() {
+  try {
+    const res = await fetch("/api/admin/get-reference-offset", { credentials: "include" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.offset !== undefined) {
+      updateRefOffsetUI(data.offset);
+    }
+  } catch (e) {
+    console.error("Failed to load reference offset:", e);
+  }
+}
+
+async function saveReferenceOffset(val) {
+  const statusEl = document.getElementById("ref-offset-status");
+  try {
+    const res = await fetch("/api/admin/set-reference-offset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ offset: val })
+    });
+    const data = await res.json();
+    if (data.success) {
+      updateRefOffsetUI(data.offset);
+      if (statusEl) statusEl.textContent = `✓ Ref Formula: − ${data.offset}`;
+      refreshTable();
+    } else {
+      alert("Failed to update Reference Offset: " + (data.error || "Unknown error"));
+    }
+  } catch (e) {
+    alert("Network error updating Reference Offset");
+  }
+}
+
+function onRefOffsetSelectChange() {
+  const val = document.getElementById("ref-offset-select").value;
+  const customWrap = document.getElementById("ref-offset-custom-wrap");
+  const customBtn = document.getElementById("ref-offset-custom-btn");
+  if (val === "custom") {
+    customWrap.style.display = "";
+    customBtn.style.display = "";
+    document.getElementById("ref-offset-custom").focus();
+  } else {
+    customWrap.style.display = "none";
+    customBtn.style.display = "none";
+    saveReferenceOffset(parseFloat(val));
+  }
+}
+
+function applyCustomRefOffset() {
+  const raw = document.getElementById("ref-offset-custom").value;
+  const parsed = parseFloat(raw);
+  if (isNaN(parsed)) {
+    alert("Please enter a valid number for custom Reference offset.");
+    return;
+  }
+  saveReferenceOffset(parsed);
+}
+
 // ── INIT ──────────────────────────────────────
+loadReferenceOffset();
 loadExpiries();  // this will call startAutoRefresh internally
 
 /* ══════════════════════════════════════════════════════
