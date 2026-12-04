@@ -373,6 +373,21 @@ LIVE_RUNNING_RECORDS = []
 RUNNING_FILE = "live_running.json"
 LOGIN_ATTEMPTS = {}
 
+REFERENCE_OFFSET_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reference_offset.json")
+
+def load_reference_offset():
+    try:
+        if os.path.exists(REFERENCE_OFFSET_FILE):
+            with open(REFERENCE_OFFSET_FILE, "r") as f:
+                val = float(json.load(f).get("offset", 0.06))
+                if not math.isnan(val) and not math.isinf(val):
+                    return val
+    except Exception as e:
+        print("LOAD REFERENCE OFFSET ERROR:", e)
+    return 0.06
+
+REFERENCE_OFFSET = load_reference_offset()
+
 
 app = FastAPI()
 app.add_middleware(
@@ -620,6 +635,7 @@ def auto_market_recorder():
                 "delta_ratio": r["Delta_Ratio"],
                 "index_ltp":  ltp,
                 "reference":  r["Reference"],
+                "reference_offset": REFERENCE_OFFSET,
                 "stretched":  r["Stretched"],
                 "difference": current_diff,
                 "diff_prev":  0,
@@ -2083,7 +2099,7 @@ def build_df_from_oc(ltp, oc, expiry, dt_label):
             prev_val = df.loc[i - 1, "Delta_Ratio"]
             next_val = df.loc[i + 1, "Delta_Ratio"]
             if prev_val is not None and next_val is not None:
-                ref = ((float(prev_val) + float(next_val)) / 2) - 0.06
+                ref = ((float(prev_val) + float(next_val)) / 2) - REFERENCE_OFFSET
                 if not math.isnan(ref) and not math.isinf(ref):
                     df.loc[i, "Reference"] = round(ref, 5)
         except:
@@ -3960,6 +3976,32 @@ def admin_trigger_excel(request: Request):
         return JSONResponse({"success": True, "message": "Excel saved."})
     except Exception as e:
         return JSONResponse({"success": False, "error": str(e)}, status_code=500)
+
+
+@app.get("/api/admin/get-reference-offset")
+def admin_get_reference_offset(request: Request):
+    if request.session.get("role") != "admin":
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return JSONResponse({"offset": REFERENCE_OFFSET})
+
+
+@app.post("/api/admin/set-reference-offset")
+async def admin_set_reference_offset(request: Request):
+    global REFERENCE_OFFSET
+    if request.session.get("role") != "admin":
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    try:
+        data = await request.json()
+        val = float(data.get("offset"))
+        if math.isnan(val) or math.isinf(val):
+            return JSONResponse({"success": False, "error": "Invalid offset value"}, status_code=400)
+        REFERENCE_OFFSET = round(val, 6)
+        with open(REFERENCE_OFFSET_FILE, "w") as f:
+            json.dump({"offset": REFERENCE_OFFSET}, f)
+        print(f"⚙️ Reference offset updated by admin to: {REFERENCE_OFFSET}")
+        return JSONResponse({"success": True, "offset": REFERENCE_OFFSET})
+    except Exception as e:
+        return JSONResponse({"success": False, "error": str(e)}, status_code=400)
 
 # ═══════════════════════════════════════════════════════════════════════
 # USER MANAGEMENT APIs  — paste this block into app.py
