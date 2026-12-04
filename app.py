@@ -3416,12 +3416,342 @@ def is_plan_active(plan: str, expiry_str: str) -> bool:
     return True
 
 
+def compute_bbi_series(running_values):
+    """
+    Compute BBI(R) values from chronological Running values, matching the
+    dashboard and recorder logic:
+      - index 0: None
+      - indices 1..6: accumulate; at index 6 -> sum(1..6) / 6
+      - index > 6: prev_bbi + running[i] - running[i - 1]
+    """
+    bbi_list = []
+    bbi_acc = 0.0
+    prev_bbi = None
+    prev_running = None
+
+    for i, raw in enumerate(running_values):
+        try:
+            r_val = float(raw) if raw not in (None, "", "-") else 0.0
+        except (TypeError, ValueError):
+            r_val = 0.0
+
+        if i == 0:
+            bbi_list.append(None)
+            prev_running = r_val
+        elif 1 <= i <= 6:
+            bbi_acc += r_val
+            if i == 6:
+                avg = bbi_acc / 6.0
+                bbi_list.append(avg)
+                prev_bbi = avg
+            else:
+                bbi_list.append(None)
+            prev_running = r_val
+        else:
+            curr_bbi = prev_bbi + r_val - prev_running
+            bbi_list.append(curr_bbi)
+            prev_bbi = curr_bbi
+            prev_running = r_val
+
+    return bbi_list
+
+
+def fetch_intraday_vix_candles(date_str):
+    """Fetch 1-min India VIX candles (securityId 21, IDX_I) for a YYYY-MM-DD date."""
+    candle_map = []
+    try:
+        res = requests.post(
+            BASE_URL + "/charts/intraday",
+            headers=HEADERS,
+            json={
+                "securityId": "21",
+                "exchangeSegment": "IDX_I",
+                "instrument": "INDEX",
+                "interval": "1",
+                "oi": False,
+                "fromDate": f"{date_str} 09:15:00",
+                "toDate": f"{date_str} 15:30:00",
+            },
+            timeout=6,
+        )
+        cdata = res.json()
+        ts_list = cdata.get("timestamp") or []
+        close_list = cdata.get("close") or []
+        for ts, cl in zip(ts_list, close_list):
+            if cl is not None and 0 < float(cl) < 100:
+                candle_map.append((float(ts), round(float(cl), 2)))
+    except Exception as e:
+        print("VIX INTRADAY FETCH ERROR:", e)
+    return candle_map
+
+
+def write_styled_5col_excel(dest, date_str, day_name, rows_5col):
+    """
+    Write styled 5-column dashboard Excel:
+    DateTime | Strike | Sensex (Index LTP) | Volatility Index (VIX) | BBI(R) Value
+    rows_5col: list of dicts with keys datetime, strike, index_ltp, vix, bbi
+    """
+    wb = Workbook()
+    ws = wb.active
+    ws.title = date_str
+
+    TITLE_FILL = PatternFill("solid", fgColor="EB4201")
+    HDR_FILL   = PatternFill("solid", fgColor="090915")
+    ODD_FILL   = PatternFill("solid", fgColor="0A0A18")
+    EVEN_FILL  = PatternFill("solid", fgColor="13132A")
+    POS_FILL   = PatternFill("solid", fgColor="00291F")
+    NEG_FILL   = PatternFill("solid", fgColor="2D0010")
+
+    GREEN_F  = Font(name="Arial", color="00D4AA", bold=True, size=10)
+    RED_F    = Font(name="Arial", color="FF4D6D", bold=True, size=10)
+    NORMAL_F = Font(name="Arial", color="E8EAF0", size=10)
+    ORANGE_F = Font(name="Arial", color="FF6B35", size=10)
+    BLUE_F   = Font(name="Arial", color="02A3FE", bold=True, size=10)
+    VIX_F    = Font(name="Arial", color="F59E0B", bold=True, size=10)
+
+    thin = Side(style="thin", color="1A1A35")
+
+    def thin_border():
+        return Border(left=thin, right=thin, top=thin, bottom=thin)
+
+    center = Alignment(horizontal="center", vertical="center")
+
+    headers = [
+        "DateTime",
+        "Strike",
+        "Sensex (Index LTP)",
+        "Volatility Index (VIX)",
+        "BBI(R) Value",
+    ]
+
+    ws.merge_cells("A1:E1")
+    ws["A1"] = f"TraderBro — Black-Box-Engine Dashboard  |  {date_str}  ({day_name})"
+    ws["A1"].font      = Font(name="Arial", color="FFFFFF", bold=True, size=13)
+    ws["A1"].fill      = TITLE_FILL
+    ws["A1"].alignment = center
+    ws.row_dimensions[1].height = 26
+
+    ws.merge_cells("A2:E2")
+    ws["A2"] = "Market Session: 09:16 AM → 03:30 PM IST  |  traderbro.in"
+    ws["A2"].font      = Font(name="Arial", color="E8EAF0", size=10, italic=True)
+    ws["A2"].fill      = HDR_FILL
+    ws["A2"].alignment = center
+    ws.row_dimensions[2].height = 16
+
+    ws.row_dimensions[3].height = 6
+
+    col_widths = [22, 10, 20, 22, 16]
+    for col_idx, hdr in enumerate(headers, start=1):
+        cell = ws.cell(row=4, column=col_idx, value=hdr)
+        cell.font      = Font(name="Arial", color="02A3FE", bold=True, size=10)
+        cell.fill      = HDR_FILL
+        cell.alignment = center
+        cell.border    = Border(
+            left=thin, right=thin,
+            top=Side(style="medium", color="02A3FE"),
+            bottom=Side(style="medium", color="02A3FE")
+        )
+        ws.column_dimensions[get_column_letter(col_idx)].width = col_widths[col_idx - 1]
+    ws.row_dimensions[4].height = 20
+
+    last_valid_bbi = 0.0
+    for row_idx, r in enumerate(rows_5col, start=5):
+        bbi_val   = r.get("bbi")
+        index_ltp = r.get("index_ltp")
+        vix_val   = r.get("vix")
+
+        if bbi_val is not None:
+            last_valid_bbi = bbi_val
+
+        row_fill = (
+            POS_FILL if (bbi_val is not None and bbi_val > 0)
+            else (NEG_FILL if (bbi_val is not None and bbi_val < 0)
+                  else (ODD_FILL if row_idx % 2 == 1 else EVEN_FILL))
+        )
+        bbi_font = (
+            GREEN_F if (bbi_val is not None and bbi_val > 0)
+            else (RED_F if (bbi_val is not None and bbi_val < 0) else NORMAL_F)
+        )
+
+        values = [
+            r.get("datetime", ""),
+            r.get("strike", ""),
+            round(index_ltp, 2) if index_ltp is not None else "",
+            round(vix_val, 2) if vix_val is not None else "—",
+            round(bbi_val, 2) if bbi_val is not None else "-",
+        ]
+
+        for col_idx, val in enumerate(values, start=1):
+            cell = ws.cell(row=row_idx, column=col_idx, value=val)
+            cell.fill      = row_fill
+            cell.alignment = center
+            cell.border    = thin_border()
+
+            if   col_idx == 1: cell.font = ORANGE_F
+            elif col_idx == 2: cell.font = BLUE_F
+            elif col_idx == 3: cell.font = NORMAL_F
+            elif col_idx == 4: cell.font = VIX_F
+            elif col_idx == 5: cell.font = bbi_font
+
+        ws.row_dimensions[row_idx].height = 16
+
+    last_row  = 4 + len(rows_5col) + 1
+    total_bbi = round(last_valid_bbi, 2)
+    sign      = "+" if total_bbi > 0 else ""
+
+    ws.merge_cells(f"A{last_row}:E{last_row}")
+    ws[f"A{last_row}"] = f"Final BBI(R) Value: {sign}{total_bbi}"
+
+    fill_col = "00291F" if total_bbi > 0 else ("2D0010" if total_bbi < 0 else "1A1A35")
+    txt_col  = "00D4AA" if total_bbi > 0 else ("FF4D6D" if total_bbi < 0 else "F5A623")
+    ws[f"A{last_row}"].font      = Font(name="Arial", color=txt_col, bold=True, size=12)
+    ws[f"A{last_row}"].fill      = PatternFill("solid", fgColor=fill_col)
+    ws[f"A{last_row}"].alignment = center
+    ws.row_dimensions[last_row].height = 22
+
+    ws.freeze_panes = "A5"
+    wb.save(dest)
+
+
+def upgrade_excel_file_to_5cols(filepath):
+    """
+    If an existing Excel file in EXCEL_DIR does not yet have the 5-column format
+    [DateTime, Strike, Sensex (Index LTP), Volatility Index (VIX), BBI(R) Value],
+    migrate it in-place using its stored rows (computing BBI(R) from Running if
+    needed, and backfilling VIX from Dhan intraday candles if available).
+    """
+    target_headers = [
+        "DateTime",
+        "Strike",
+        "Sensex (Index LTP)",
+        "Volatility Index (VIX)",
+        "BBI(R) Value",
+    ]
+    try:
+        from openpyxl import load_workbook
+        wb = load_workbook(filepath, data_only=True)
+        ws = wb.active
+
+        # Check if already upgraded
+        row4_hdrs = [ws.cell(row=4, column=c).value for c in range(1, 6)]
+        if row4_hdrs == target_headers and ws.max_column == 5:
+            return False
+
+        # Find header row (row 4 or row 1)
+        hdr_row = None
+        for candidate in (4, 1):
+            vals = [str(ws.cell(row=candidate, column=c).value or "").strip().lower()
+                    for c in range(1, ws.max_column + 1)]
+            if any(v in ("datetime", "date time") for v in vals):
+                hdr_row = candidate
+                break
+        if hdr_row is None:
+            return False
+
+        col_map = {}
+        for c in range(1, ws.max_column + 1):
+            h = str(ws.cell(row=hdr_row, column=c).value or "").strip().lower()
+            if h in ("datetime", "date time"):
+                col_map["datetime"] = c
+            elif h == "strike":
+                col_map["strike"] = c
+            elif h in ("sensex (index ltp)", "index ltp", "index_ltp"):
+                col_map["index_ltp"] = c
+            elif h in ("volatility index (vix)", "vix"):
+                col_map["vix"] = c
+            elif h in ("bbi(r) value", "bbi(r)®", "bbi(r)"):
+                col_map["bbi"] = c
+            elif h in ("running value", "running"):
+                col_map["running"] = c
+
+        if "datetime" not in col_map:
+            return False
+
+        def _num(v):
+            try:
+                if v is None or v in ("", "-", "—"):
+                    return None
+                f = float(v)
+                return None if (math.isnan(f) or math.isinf(f)) else f
+            except Exception:
+                return None
+
+        extracted = []
+        running_raw = []
+        has_bbi_col = "bbi" in col_map
+        for r in range(hdr_row + 1, ws.max_row + 1):
+            dt_val = ws.cell(row=r, column=col_map["datetime"]).value
+            if dt_val is None:
+                continue
+            dt_str = str(dt_val).strip()
+            if not dt_str or dt_str.lower().startswith("final "):
+                continue
+
+            strike_val = ws.cell(row=r, column=col_map["strike"]).value if "strike" in col_map else ""
+            idx_val = _num(ws.cell(row=r, column=col_map["index_ltp"]).value) if "index_ltp" in col_map else None
+            vix_val = _num(ws.cell(row=r, column=col_map["vix"]).value) if "vix" in col_map else None
+            if vix_val is not None and not (0 < vix_val < 100):
+                vix_val = None
+
+            bbi_val = _num(ws.cell(row=r, column=col_map["bbi"]).value) if has_bbi_col else None
+            run_val = _num(ws.cell(row=r, column=col_map["running"]).value) if "running" in col_map else None
+            running_raw.append(run_val)
+            extracted.append({
+                "datetime": dt_str,
+                "strike": strike_val if strike_val is not None else "",
+                "index_ltp": idx_val,
+                "vix": vix_val,
+                "bbi": bbi_val,
+            })
+
+        if not extracted:
+            return False
+
+        if not has_bbi_col and "running" in col_map:
+            bbi_series = compute_bbi_series(running_raw)
+            for rec, b_val in zip(extracted, bbi_series):
+                rec["bbi"] = b_val
+
+        # Determine date_str from filename or first row
+        base = os.path.basename(filepath).replace(".xlsx", "")
+        try:
+            dt_obj = datetime.strptime(base, "%Y-%m-%d")
+        except Exception:
+            try:
+                dt_obj = datetime.strptime(extracted[0]["datetime"][:10], "%Y-%m-%d")
+            except Exception:
+                dt_obj = datetime.now(IST)
+        date_str = dt_obj.strftime("%Y-%m-%d")
+        day_name = dt_obj.strftime("%A")
+
+        # Backfill missing VIX from Dhan intraday candles if any row lacks VIX
+        if any(rec["vix"] is None for rec in extracted):
+            candles = fetch_intraday_vix_candles(date_str)
+            if candles:
+                for rec in extracted:
+                    if rec["vix"] is None:
+                        try:
+                            dt_naive = datetime.strptime(rec["datetime"][:19], "%Y-%m-%d %H:%M:%S")
+                            rec_epoch = IST.localize(dt_naive).timestamp()
+                            best_ts, best_cl = min(candles, key=lambda x: abs(x[0] - rec_epoch))
+                            if abs(best_ts - rec_epoch) <= 120:
+                                rec["vix"] = best_cl
+                        except Exception:
+                            pass
+
+        write_styled_5col_excel(filepath, date_str, day_name, extracted)
+        print(f"🔧 Upgraded {filepath} to 5-column format ({len(extracted)} rows)")
+        return True
+    except Exception as e:
+        print(f"⚠️ upgrade_excel_file_to_5cols({filepath}) error: {e}")
+        return False
+
+
 # ── SAVE DAILY EXCEL ────────────────────────────────────────────────────
 def save_daily_excel():
     """
-    Save today's dashboard data to a simple 4-column .xlsx:
-    DateTime | Strike | Sensex (Index LTP) | Running Value
-    This matches exactly what is visible on the dashboard.
+    Save today's dashboard data to a 5-column .xlsx:
+    DateTime | Strike | Sensex (Index LTP) | Volatility Index (VIX) | BBI(R) Value
     """
     global LIVE_RUNNING_RECORDS
 
@@ -3436,7 +3766,6 @@ def save_daily_excel():
     # ───────────────────────────────────────────────────────────────
 
     try:
-        # Filter to TODAY's date only
         date_str_today = datetime.now(IST).strftime("%Y-%m-%d")
         records = [
             r for r in LIVE_RUNNING_RECORDS
@@ -3452,127 +3781,32 @@ def save_daily_excel():
         day_name = now.strftime("%A")
         dest     = os.path.join(EXCEL_DIR, f"{date_str}.xlsx")
 
-        wb = Workbook()
-        ws = wb.active
-        ws.title = date_str
-
-        # ── Colour palette ──────────────────────────────────
-        TITLE_FILL = PatternFill("solid", fgColor="EB4201")
-        HDR_FILL   = PatternFill("solid", fgColor="090915")
-        ODD_FILL   = PatternFill("solid", fgColor="0A0A18")
-        EVEN_FILL  = PatternFill("solid", fgColor="13132A")
-        POS_FILL   = PatternFill("solid", fgColor="00291F")
-        NEG_FILL   = PatternFill("solid", fgColor="2D0010")
-
-        GREEN_F  = Font(name="Arial", color="00D4AA", bold=True, size=10)
-        RED_F    = Font(name="Arial", color="FF4D6D", bold=True, size=10)
-        NORMAL_F = Font(name="Arial", color="E8EAF0", size=10)
-        ORANGE_F = Font(name="Arial", color="FF6B35", size=10)
-        BLUE_F   = Font(name="Arial", color="02A3FE", bold=True, size=10)
-
-        thin = Side(style="thin", color="1A1A35")
-
-        def thin_border():
-            return Border(left=thin, right=thin, top=thin, bottom=thin)
-
-        center = Alignment(horizontal="center", vertical="center")
-
-        # ── 4 columns only ──────────────────────────────────
-        headers = ["DateTime", "Strike", "Sensex (Index LTP)", "Running Value"]
-        num_cols = 4
-
-        # ── Row 1: Title ────────────────────────────────────
-        ws.merge_cells("A1:D1")
-        ws["A1"] = f"TraderBro — Black-Box-Engine Dashboard  |  {date_str}  ({day_name})"
-        ws["A1"].font      = Font(name="Arial", color="FFFFFF", bold=True, size=13)
-        ws["A1"].fill      = TITLE_FILL
-        ws["A1"].alignment = center
-        ws.row_dimensions[1].height = 26
-
-        # ── Row 2: Subtitle ─────────────────────────────────
-        ws.merge_cells("A2:D2")
-        ws["A2"] = "Market Session: 09:16 AM → 12:00 PM IST  |  traderbro.in"
-        ws["A2"].font      = Font(name="Arial", color="E8EAF0", size=10, italic=True)
-        ws["A2"].fill      = HDR_FILL
-        ws["A2"].alignment = center
-        ws.row_dimensions[2].height = 16
-
-        # ── Row 3: blank gap ────────────────────────────────
-        ws.row_dimensions[3].height = 6
-
-        # ── Row 4: Column headers ────────────────────────────
-        col_widths = [22, 10, 20, 15]
-        for col_idx, hdr in enumerate(headers, start=1):
-            cell = ws.cell(row=4, column=col_idx, value=hdr)
-            cell.font      = Font(name="Arial", color="02A3FE", bold=True, size=10)
-            cell.fill      = HDR_FILL
-            cell.alignment = center
-            cell.border    = Border(
-                left=thin, right=thin,
-                top=Side(style="medium", color="02A3FE"),
-                bottom=Side(style="medium", color="02A3FE")
-            )
-            ws.column_dimensions[get_column_letter(col_idx)].width = col_widths[col_idx - 1]
-        ws.row_dimensions[4].height = 20
-
-        # ── Data rows ────────────────────────────────────────
         def safe_num(v):
             try:
                 if v is None or v == '':
                     return None
-                import math as _m
                 f = float(v)
-                return None if (_m.isnan(f) or _m.isinf(f)) else f
-            except:
+                return None if (math.isnan(f) or math.isinf(f)) else f
+            except Exception:
                 return None
 
-        for row_idx, r in enumerate(records, start=5):
-            running_val = safe_num(r.get("running")) or 0.0
-            index_ltp   = safe_num(r.get("index_ltp"))
+        running_vals = [safe_num(r.get("running")) or 0.0 for r in records]
+        bbi_series   = compute_bbi_series(running_vals)
 
-            row_fill = POS_FILL if running_val > 0 else (NEG_FILL if running_val < 0 else (ODD_FILL if row_idx % 2 == 1 else EVEN_FILL))
-            run_font = GREEN_F  if running_val > 0 else (RED_F if running_val < 0 else NORMAL_F)
+        rows_5col = []
+        for r, bbi_val in zip(records, bbi_series):
+            vix_raw = safe_num(r.get("vix"))
+            vix_val = vix_raw if (vix_raw is not None and 0 < vix_raw < 100) else None
+            rows_5col.append({
+                "datetime": r.get("datetime", ""),
+                "strike": r.get("strike", ""),
+                "index_ltp": safe_num(r.get("index_ltp")),
+                "vix": vix_val,
+                "bbi": bbi_val,
+            })
 
-            values = [
-                r.get("datetime", ""),         # DateTime
-                r.get("strike", ""),            # Strike
-                round(index_ltp, 2) if index_ltp is not None else "",   # Sensex
-                round(running_val, 2),          # Running Value
-            ]
-
-            for col_idx, val in enumerate(values, start=1):
-                cell = ws.cell(row=row_idx, column=col_idx, value=val)
-                cell.fill      = row_fill
-                cell.alignment = center
-                cell.border    = thin_border()
-
-                if   col_idx == 1: cell.font = ORANGE_F   # DateTime
-                elif col_idx == 2: cell.font = BLUE_F     # Strike
-                elif col_idx == 3: cell.font = NORMAL_F   # Sensex
-                elif col_idx == 4: cell.font = run_font   # Running Value
-
-            ws.row_dimensions[row_idx].height = 16
-
-        # ── Summary row ──────────────────────────────────────
-        last_row      = 4 + len(records) + 1
-        total_running = round(records[-1].get("running", 0) if records else 0, 2)
-        sign          = '+' if total_running > 0 else ''
-
-        ws.merge_cells(f"A{last_row}:D{last_row}")
-        ws[f"A{last_row}"] = f"Final Running Value: {sign}{total_running}"
-
-        fill_col = "00291F" if total_running > 0 else ("2D0010" if total_running < 0 else "1A1A35")
-        txt_col  = "00D4AA" if total_running > 0 else ("FF4D6D" if total_running < 0 else "F5A623")
-        ws[f"A{last_row}"].font      = Font(name="Arial", color=txt_col, bold=True, size=12)
-        ws[f"A{last_row}"].fill      = PatternFill("solid", fgColor=fill_col)
-        ws[f"A{last_row}"].alignment = center
-        ws.row_dimensions[last_row].height = 22
-
-        # ── Freeze panes ─────────────────────────────────────
-        ws.freeze_panes = "A5"
-
-        wb.save(dest)
-        print(f"✅ Daily Excel saved: {dest}  ({len(records)} rows, 4 columns)")
+        write_styled_5col_excel(dest, date_str, day_name, rows_5col)
+        print(f"✅ Daily Excel saved: {dest}  ({len(records)} rows, 5 columns)")
 
     except Exception as e:
         print(f"❌ save_daily_excel ERROR: {e}")
@@ -3688,6 +3922,8 @@ def download_excel(filename: str, request: Request):
     filepath = os.path.join(EXCEL_DIR, safe_name)
     if not os.path.exists(filepath):
         raise HTTPException(status_code=404, detail="File not found.")
+
+    upgrade_excel_file_to_5cols(filepath)
 
 
     # Working download date format correct
