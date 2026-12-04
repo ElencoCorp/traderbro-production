@@ -420,6 +420,9 @@ function buildRow(r, isPending) {
                : runVal < 0 ? "cell-neg" : "";
   const fmt = v => (v === null || v === undefined || v === '') ? "—" : v;
   const fmtN = (v, dp) => (v !== null && v !== undefined && v !== '') ? Number(v).toFixed(dp || 2) : "—";
+  const refStr = (r.reference !== null && r.reference !== undefined && r.reference !== '')
+    ? `${r.reference}(${r.reference_offset !== null && r.reference_offset !== undefined ? r.reference_offset : 0.06})`
+    : "—";
   return `
     <td>${fmt(r.datetime)}</td>
     <td>${fmt(r.expiry)}</td>
@@ -436,7 +439,7 @@ function buildRow(r, isPending) {
     <td>${fmt(r.pe_vega)}</td>
     <td>${fmt(r.delta_ratio)}</td>
     <td>${fmt(r.index_ltp)}</td>
-    <td>${fmt(r.reference)}</td>
+    <td>${refStr}</td>
     <td>${fmt(r.stretched)}</td>
     <td>${fmt(r.difference)}</td>
     <td class="${isPending ? 'cell-pending' : ''}">${isPending ? "—" : Number(r.diff_prev || 0).toFixed(2)}</td>
@@ -598,7 +601,9 @@ function downloadExcel() {
       fmtNum(r.pe_vega),
       fmtNum(r.delta_ratio),
       fmtNum(r.index_ltp),
-      fmtNum(r.reference),
+      (r.reference !== null && r.reference !== undefined && r.reference !== '')
+        ? `${r.reference}(${r.reference_offset !== null && r.reference_offset !== undefined ? r.reference_offset : 0.06})`
+        : '',
       fmtNum(r.stretched),
       fmtNum(r.difference),
       isPending ? '' : fmtNum(r.diff_prev),
